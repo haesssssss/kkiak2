@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="여름에 빠지는 사람과 겨울에 빠지는 사람은 다르다 — 수난 구조 데이터로 만든 인터랙티브 저널">
+<meta name="description" content="여름에 빠지는 사람과 겨울에 빠지는 사람의 차이">
 <title>아무도 보지 못한 사람 — 겨울 익수사고</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -185,7 +185,7 @@ td .b{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;ma
 
 <div class="hud">
   <div class="box"><div class="m" id="hMonth">구조대</div><div class="s" id="hSub">출동 대기</div></div>
-  <div class="box"><div class="n" id="hNum">0시간</div><div class="s" id="hNumL">출동 후 경과</div></div>
+  <div class="box"><div class="n" id="hNum">0시간</div><div class="s" id="hNumL">출동 이후의 경과</div></div>
 </div>
 <div id="alert"></div>
 <div id="banner"><div class="bt" id="bT"></div><div class="bs" id="bS"></div></div>
@@ -812,7 +812,7 @@ const lampL=[0,1,2].map(()=>{ const L=new THREE.PointLight(0xffb060,0,17,1.4); L
 function lampLights(dt){ if(!tick.lampC) tick.lampC=lamps.map(g=>{ g.updateWorldMatrix(true,false); const v=new THREE.Vector3().setFromMatrixPosition(g.matrixWorld); return {g,x:v.x,z:v.z}; });
   if((lampTick++%5)===0){ const near=[]; for(const c of tick.lampC){ if(c.g.parent&&c.g.parent.visible===false) continue; const d=Math.hypot(c.x-me.x,c.z-me.z); if(d<26) near.push([d,c]); } near.sort((a,b)=>a[0]-b[0]); lampL.forEach((L,i)=>{ L.userData.tg=near[i]?near[i][1]:null; }); }
   for(const L of lampL){ const c=L.userData.tg; if(c&&(L.userData.cur!==c)){ if(L.intensity<.06){ L.userData.cur=c; L.position.set(c.x,3.3,c.z); } else { L.intensity=Math.max(0,L.intensity-dt*5); continue; } } const want=c?1.25+nightK*.5:0; L.intensity+=(want-L.intensity)*Math.min(1,dt*5); } }
-const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],["겨울 익수자","의"],["겨울 익수자","에게"],null,null];
+const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],["겨울 익수자","의"],["겨울 익수자","에게"],null,null,null];
 let steerVis=0, steerIn=0, spin=0, wet=0, jOut={aug:false,moved:false,done:false};
 // a tall red beam over the scene of the accident, so the destination reads from far away
 const beacon=new THREE.Group(); { const BW=8.4, BD=4.6, red=0xff4a3e, mk=(w,h,d,op)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:red,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
@@ -863,7 +863,7 @@ function countUp(el){ const to=+el.dataset.to, t0=performance.now(), dur=1300, t
 function journal(m){
   const aug=m===AUG, j=$("#journal"), S=$("#jS"), ok=PEOPLE[DECM]-fails;
   const num=(to,suf,dec)=>`<span class="cnt" data-to="${to}" data-dec="${dec||0}">0</span><small>${suf}</small>`;
-  const bars=(a,b,max,unit,hot)=> aug ? "" : `<div class="bars rv" style="--i:3"><div class="bar hot"><i style="--w:${b/max*100}%"></i><span>12월 · ${b.toLocaleString("en-US")}${unit}</span></div><div class="bar"><i style="--w:${a/max*100}%"></i><span>8월 · ${a.toLocaleString("en-US")}${unit}</span></div></div>`;
+  const bars=(a,b,max,unit,hot)=> aug ? "" : `<div class="bars rv" style="--i:3"><div class="bar hot"><i style="--w:${b/max*100}%"></i><span>12월 : ${b.toLocaleString("en-US")}${unit}</span></div><div class="bar"><i style="--w:${a/max*100}%"></i><span>8월 : ${a.toLocaleString("en-US")}${unit}</span></div></div>`;
   const dots=(n,on,cls)=>`<div class="dots rv" style="--i:3">${Array.from({length:n},(_,i)=>`<b class="${i<on?cls:"off"}" style="transition-delay:${200+i*35}ms"></b>`).join("")}</div>`;
   const step=(inner,cls)=>`<section class="step ${cls||""}"><div class="sw">${inner}</div></section>`;
   const tot=PEOPLE[m], lost=aug?failsA:fails, got=tot-lost, pct=Math.round(got/tot*100), foundPct=100-MISS[m], hrs=Math.round(FOUND[m]), o=aug?DECM:AUG;
@@ -872,36 +872,37 @@ function journal(m){
     // 1 — what just happened in the game
     step(`<div class="lab rv">방금 당신이 구한 사람</div><div class="jk ${aug?"ok":"bad"} rv" style="--i:1">${tot}명 중 ${got}명을 구했습니다</div><div class="hero ${aug?"":"bad"} rv" style="--i:2">${num(pct,"%")}</div>${mdots}`),
     // 2 — what really happens
-    step(`<div class="lab rv">실제로 이만큼 발견됩니다</div><div class="hero ${aug?"":"bad"} rv" style="--i:1">${num(foundPct,"%")}</div><p class="rv" style="--i:2">${m+1}월에 물에서 실종된 ${NB[m]}명 가운데 발견된 비율입니다. <b>${MISS[m]}%</b>는 끝내 찾지 못했습니다.</p><p class="src rv" style="--i:3">소방청 수난사고 실종자 구조 현황 2012~2023</p>`),
-    step(`<div class="lab rv">발견되기까지 걸린 시간</div><div class="hero ${aug?"":"bad"} rv" style="--i:1">${num(hrs,"시간")}</div><p class="rv" style="--i:2">${aug?"중앙값입니다. 이틀 남짓입니다.":"약 8일. 8월의 "+(FOUND[DECM]/FOUND[AUG]).toFixed(1)+"배입니다."}</p>${bars(FOUND[AUG],Math.round(FOUND[DECM]),FOUND[DECM],"시간",aug?"a":"b")}`),
+    step(`<div class="lab rv">실제로 익수 사고에서 이만큼 구조됩니다</div><div class="hero ${aug?"":"bad"} rv" style="--i:1">${num(foundPct,"%")}</div><p class="rv" style="--i:2">${m+1}월에 물에서 실종된 사람 중 구조된 비율입니다. <b>${MISS[m]}%</b>를 끝내 찾지 못했습니다.</p><p class="src rv" style="--i:3">소방청 수난사고 실종자 구조 현황 2012~2023</p>`),
+    step(`<div class="lab rv">발견되기까지 걸린 시간</div><div class="hero ${aug?"":"bad"} rv" style="--i:1">${num(hrs,"시간")}</div><p class="rv" style="--i:2">${aug?"중앙값입니다.":"8월의 "+(FOUND[DECM]/FOUND[AUG]).toFixed(1)+"배입니다."}</p>${bars(FOUND[AUG],Math.round(FOUND[DECM]),FOUND[DECM],"시간",aug?"a":"b")}`),
     // 3 — how many accidents
     step(`<div class="lab rv">이만큼 생기고</div><div class="hero rv" style="--i:1">${num(DROWN[m],"건")}</div><p class="rv" style="--i:2">익수 사고로 구조대가 출동한 건수입니다. ${aug?"":"8월의 4분의 1입니다."}</p>${bars(DROWN[AUG],DROWN[DECM],DROWN[AUG],"건",aug?"a":"b")}`),
     // 4 — how much response
-    step(`<div class="lab rv">이만큼 갑니다</div><div class="hero rv" style="--i:1">${num(DISPATCH[m],"건")}</div><p class="rv" style="--i:2">익수를 포함한 전체 수난 출동입니다. 방금 내려온 소방헬기 <b>${HELI[m]}대</b>가 이 숫자입니다(1대 = 300건).</p>${aug?dots(HELI[AUG],HELI[AUG],"amb"):dots(HELI[AUG],HELI[DECM],"amb")}${aug?"":`<p class="big rv" style="--i:4">8월에는 <b>${HELI[AUG]}대</b>였습니다.</p>`}`),
+    step(`<div class="lab rv">이만큼 갑니다</div><div class="hero rv" style="--i:1">${num(DISPATCH[m],"건")}</div><p class="rv" style="--i:2">익수를 포함한 전체 수난 출동입니다. 300건의 출동을 하나의 헬기로 대입하여, 총 ${HELI[m]}개의 헬기가 내려왔습니다.</p>${aug?dots(HELI[AUG],HELI[AUG],"amb"):dots(HELI[AUG],HELI[DECM],"amb")}${aug?"":`<p class="big rv" style="--i:4">8월의 헬기 수는 <b>${HELI[AUG]}대</b>였습니다.</p>`}`),
     // 5 — the point
-    aug ? step(`<p class="say rv">사고가 많은 달에는<br>구조대도 많이 갑니다.</p><p class="say gold rv" style="--i:1">그리고 비교적 빨리 찾습니다.</p><p class="src rv" style="--i:2">계속 내리면 소방서로 돌아갑니다 ↓</p>`)
-        : step(`<p class="say rv">사고도 출동도 적은 달인데,</p><p class="say bad rv" style="--i:1">찾는 데는 3.6배가 걸리고<br>절반 넘게 찾지 못합니다.</p>`)
+    aug ? step(`<p class="say rv">여름에는 익수사고가 자주 발생할 것이라고 예상되기에<br>구조대도 많이 갑니다.</p><p class="say gold rv" style="--i:1">덕분에 구조 활동은 비교적 빨리 진행됩니다.</p><p class="src rv" style="--i:2">계속 내리면 소방서로 돌아갑니다 ↓</p>`)
+        : step(`<p class="say rv">사고와 출동 모두 적은 달이지만,</p><p class="say bad rv" style="--i:1">구조자를 찾는 데는 3.6배가 걸리고<br>과반수 이상을 결국 발견하지 못합니다.</p>`)
   ];
   if(!aug){ const cd=(groups,legend)=>`<div class="dots cd rv" style="--i:3">${groups.map(([n,c],gi)=>Array.from({length:n},(_,i)=>`<b class="${c}" style="transition-delay:${200+(gi*6+i)*14}ms"></b>`).join("")).join("")}</div><div class="lg rv" style="--i:4">${legend.map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join("")}</div>`;
     const b2=(la,a,lb,b,max,unit)=>`<div class="bars rv" style="--i:3"><div class="bar hot"><i style="--w:${a/max*100}%"></i><span>${la} · ${a}${unit}</span></div><div class="bar"><i style="--w:${b/max*100}%"></i><span>${lb} · ${b}${unit}</span></div></div>`;
     steps.push(
       // the question
-      step(`<div class="lab rv">그래서 물었습니다</div><p class="say rv" style="--i:1">왜 겨울에는<br>찾지 못할까.</p><p class="rv" style="--i:2">소방청의 수난사고 실종자 기록 349건을 다시 펼쳤습니다. 투신으로 분류된 185건은 빼고, <b>사고 164건</b>만 계절로 나눴습니다.</p>`),
+      step(`<div class="lab rv">그래서 물었습니다</div><p class="say rv" style="--i:1">왜 겨울에는<br>구조자를 찾지 못할까?</p><p class="rv" style="--i:2">소방청의 수난사고 실종자 기록 349건을 다시 보았습니다. 투신으로 분류된 185건은 빼고, <b>사고 164건</b>만 계절로 나눴습니다.</p>`),
       // summer: we know why
-      step(`<div class="lab rv">왜 빠졌는지 압니다</div><div class="hero rv" style="--i:1">${num(74,"%")}</div><p class="rv" style="--i:2">여름 사고 84건 가운데 62건은 원인이 적혀 있습니다. 폭우, 물놀이, 급류.</p>${cd([[27,"k1"],[15,"k2"],[11,"k3"],[9,"k4"],[22,"unk"]],[["k1","태풍·호우 27"],["k2","물놀이 15"],["k3","급류 11"],["k4","그 밖 9"],["unk","모름 22"]])}`),
+      step(`<div class="lab rv">왜 빠졌는지 압니다</div><div class="hero rv" style="--i:1">${num(74,"%")}</div><p class="rv" style="--i:2">여름 사고 84건 가운데 62건은 원인을 알 수 있습니다. 폭우, 물놀이, 급류.</p>${cd([[27,"k1"],[15,"k2"],[11,"k3"],[9,"k4"],[22,"unk"]],[["k1","태풍·호우 27"],["k2","물놀이 15"],["k3","급류 11"],["k4","그 밖 9"],["unk","모름 22"]])}`),
       // winter: we do not
-      step(`<div class="lab rv">왜 빠졌는지 모릅니다</div><div class="hero bad rv" style="--i:1">${num(74,"%")}</div><p class="rv" style="--i:2">겨울 사고 19건 가운데 14건은 원인 칸에 <b>‘기타’</b> 또는 <b>‘실종’</b>이라고만 적혀 있습니다. 물놀이는 한 건도 없습니다.</p>${cd([[3,"k1"],[1,"k2"],[1,"k3"],[14,"unk"]],[["k1","배 전복 3"],["k2","어패류 채취 1"],["k3","급류 1"],["unk","모름 14"]])}`),
+      step(`<div class="lab rv">왜 빠졌는지 모릅니다</div><div class="hero bad rv" style="--i:1">${num(74,"%")}</div><p class="rv" style="--i:2">겨울 사고 19건 가운데 14건은 원인을 모르거나 <b>‘실종 사고’</b>입니다.</p>${cd([[3,"k1"],[1,"k2"],[1,"k3"],[14,"unk"]],[["k1","배 전복 3"],["k2","어패류 채취 1"],["k3","급류 1"],["unk","모름 14"]])}`),
       // nobody saw
-      step(`<div class="lab rv">본 사람이 없었습니다</div><p class="say rv" style="--i:1">원인을 모른다는 건,<br>물에 들어가는 순간을<br>아무도 보지 못했다는 뜻입니다.</p><p class="rv" style="--i:2">겨울 기록 중에는 수색을 시작한 위치가 <b>‘휴대전화 기지국 값’</b>으로 적힌 것도 있습니다. 어디서 빠졌는지조차 전화기가 알려준 겁니다.</p><p class="src rv" style="--i:3">‘아무도 보지 못했다’는 원인 칸이 비어 있다는 사실에서 읽은 해석입니다.</p>`),
+      step(`<div class="lab rv">본 사람이 없었습니다</div><p class="say rv" style="--i:1">원인을 모른다는 것은,<br>사고의 시작 지점이 아무도 알 수 없는 곳이라는 것입니다.</p><p class="rv" style="--i:2">여름 구조 기록과 비교해 보았을 때, 겨울 구조 기록 중에는 수색을 시작한 위치가 <b>‘휴대전화 기지국 값’</b>으로 적힌 것도 있습니다.</p>`),
       // so they are not found
       step(`<div class="hero bad rv">${num(42,"%")}</div><div class="lab rv" style="--i:1">를 끝내 찾지 못합니다</div><p class="rv" style="--i:2">겨울 사고 19건 중 8건. 여름은 84건 중 15건, 18%입니다.</p>${b2("겨울",42,"여름",18,42,"%")}`),
       // cold water leaves no time
       step(`<div class="lab rv">남은 시간은</div><div class="hero bad rv" style="--i:1">${num(1.5,"시간",1)}</div><p class="rv" style="--i:2">수온 0~5℃의 물에서 절반이 버티는 시간입니다. 20~25℃에서는 24.5시간입니다. 늦게 알면, 구조는 수색이 됩니다.</p>${b2("0~5℃",1.5,"20~25℃",24.5,24.5,"시간")}<p class="src rv" style="--i:4">해양수색구조 의사결정지원을 위한 익수자 생존시간 고찰, 한국항해항만학회지 2023</p>`),
       // efforts
       step(`<div class="lab rv">노력은 있었습니다</div><div class="hero rv" style="--i:1">${num(1999,"년")}</div><p class="rv" style="--i:2">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다. 2022년이 37기였습니다.</p><p class="src rv" style="--i:3">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
-      // but the number has not moved
+      // and it is not only the river
+      step(`<div class="lab rv">그러나</div><p class="say rv" style="--i:1">겨울 익수사고는<br>추운 강가에서만<br>일어나지 않습니다.</p><p class="rv" style="--i:2">응급실에 실려 온 70세 이상 익수 환자는 겨울(42.6%)에 가장 많습니다. 열 명 중 일곱 명(68.9%)은 목욕탕 같은 다중이용시설에서 사고를 당했고, 절반(51.4%)이 숨졌습니다.</p><p class="src rv" style="--i:3">질병관리청 응급실손상환자심층조사 2021~2025, 2026.7.24 발표</p>`),
       // close
-      step(`<p class="say rv">구조대는<br>신고가 온 곳으로 갑니다.</p><p class="say bad rv" style="--i:1">겨울 물가에는<br>신고할 사람이 없습니다.</p><p class="src rv" style="--i:2">자료 · 소방청 구조활동현황(2025), 소방청 수난사고 실종자 24시간 이내 미발견 구조 현황(2012~2023.6, 투신 분류 제외), 한국항해항만학회지(2023), 소방청 보도자료(2022)</p>`)
+      step(`<p class="say rv">구조대는<br>신고가 온 곳으로 갑니다.</p><p class="say bad rv" style="--i:1">겨울 물가에는<br>신고할 사람이 없습니다.</p><p class="src rv" style="--i:2">자료 · 소방청 구조활동현황(2025), 소방청 수난사고 실종자 24시간 이내 미발견 구조 현황(2012~2023.6, 투신 분류 제외), 한국항해항만학회지(2023), 소방청 보도자료(2022), 질병관리청 응급실손상환자심층조사(2026)</p>`)
     ); }
   S.innerHTML=`<div class="leadin"></div>`+steps.join("")+(aug?`<div class="leadout"></div>`:"");
   jOut={aug,moved:false,done:false};
@@ -932,10 +933,10 @@ function jScrub(){ const j=$("#journal"); if(j.hidden) return; const vh=j.client
     if(e.classList.contains("bars")||e.classList.contains("dots")){ if(seen) e.classList.add("go"); else if(gone) e.classList.remove("go"); } }); }
 function closeJournal(then){ $("#jSubj").classList.remove("on"); const j=$("#journal"); j.style.opacity=0; setTimeout(()=>{ j.hidden=true; j.style.opacity=1; j.style.setProperty("--k",0); const d=$("#jDoc"); if(d) $("#docHold").append(d); if(then) then(); },500); }
 function setPhase(p){ phase=p; tPhase=0;
-  if(p===1){ $("#intro").hidden=true; revT=0; document.body.classList.add("live"); sinkRoad(roadB); riseRoad(roadA,clock.elapsedTime+.5); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=true; tDec.visible=false; } banner("익수사고 발생!!","8월 · 길을 따라 달리세요."); }
+  if(p===1){ $("#intro").hidden=true; revT=0; document.body.classList.add("live"); sinkRoad(roadB); riseRoad(roadA,clock.elapsedTime+.5); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=true; tDec.visible=false; } banner("익수사고 발생!","8월"); }
   if(p===2){ chevs.forEach(g=>g.visible=false); banner(null); $("#alert").classList.remove("on"); spawnFleet(HELI[AUG],AUG,I1); toast("구조 시작"); }
   if(p===3) journal(AUG);
-  if(p===4){ sinkRoad(roadA); riseRoad(roadB,clock.elapsedTime+.9); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=false; tDec.visible=true; } people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); banner("익수사고 발생!!","12월 · 겨울입니다."); }
+  if(p===4){ sinkRoad(roadA); riseRoad(roadB,clock.elapsedTime+.9); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=false; tDec.visible=true; } people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); banner("익수사고 발생!","12월"); }
   if(p===5){ chevs.forEach(g=>g.visible=false); banner(null); $("#alert").classList.remove("on"); spawnFleet(HELI[DECM],DECM,I2); toast("구조 시작"); }
   if(p===6) journal(DECM);
 }
@@ -1056,15 +1057,15 @@ function tick(){
   }
   // rescue popup: live count while a rescue is under way
   { const q=$("#quest"); if(phase===2||phase===5){ const m=phase===2?AUG:DECM, all=people.filter(p=>p.m===m), n=all.filter(p=>p.saved).length, fl=all.filter(p=>p.failed).length, tot=all.length;
-      $("#qT").textContent=(m+1)+"월 익수 구조"; $("#qD").textContent="소방헬기가 요구조자를 끌어 올리고 있습니다."; $("#qN").textContent=n+"/"+tot; $("#qB").style.width=(n/tot*100)+"%"; q.classList.add("on"); q.classList.toggle("done",n+fl>=tot); }
+      $("#qT").textContent=(m+1)+"월 익수자 구조"; $("#qD").textContent="소방헬기가 구조를 시작했습니다"; $("#qN").textContent=n+"/"+tot; $("#qB").style.width=(n/tot*100)+"%"; q.classList.add("on"); q.classList.toggle("done",n+fl>=tot); }
     else { q.classList.remove("on"); q.classList.remove("warn"); } }
   // HUD
   if(phase>=1){ const m=phase>=4?DECM:AUG;
     $("#hMonth").textContent=(m+1)+"월"; $("#hSub").textContent=`수난 출동 ${DISPATCH[m].toLocaleString()}건`;
-    $("#hNum").textContent=Math.round(hours)+"시간"; $("#hNumL").textContent="출동 후 경과"; }
+    $("#hNum").textContent=Math.round(hours)+"시간"; $("#hNumL").textContent="출동 이후의 경과"; }
   // edge arrow toward the call
   { const ar=$("#arrow"); if(phase===1||phase===4){ const p=W(phase===1?I1:I2,0); tmp.set(p[0],GY,p[1]).project(camera); const on=Math.abs(tmp.x)>.86||Math.abs(tmp.y)>.86;
-      if(on){ const k=Math.max(Math.abs(tmp.x),Math.abs(tmp.y))/.80, x=tmp.x/k, y=tmp.y/k; ar.style.left=((x*.5+.5)*100)+"%"; ar.style.top=((-y*.5+.5)*100)+"%"; $("#arrowD").style.transform="rotate("+Math.atan2(-tmp.y*innerHeight,tmp.x*innerWidth)+"rad)"; $("#arrowL").textContent="사고 지점 · "+Math.round(Math.hypot(p[0]-me.x,p[1]-me.z)*2)+"m"; } ar.hidden=!on;
+      if(on){ const k=Math.max(Math.abs(tmp.x),Math.abs(tmp.y))/.80, x=tmp.x/k, y=tmp.y/k; ar.style.left=((x*.5+.5)*100)+"%"; ar.style.top=((-y*.5+.5)*100)+"%"; $("#arrowD").style.transform="rotate("+Math.atan2(-tmp.y*innerHeight,tmp.x*innerWidth)+"rad)"; $("#arrowL").textContent="사고 지점까지 "+Math.round(Math.hypot(p[0]-me.x,p[1]-me.z)*2)+"m"; } ar.hidden=!on;
       beacon.visible=true; beacon.position.set(p[0],0,p[1]); beacon.children[0].material.opacity=.14+.1*Math.sin(t*5); } else { ar.hidden=true; beacon.visible=false; } }
   camZoom+=((phase>0?1:.72)-camZoom)*dt*1.3;
   if(nightK>.02){ // snow lives in the world, not on the car: flakes fall and drift where they are, and the field just wraps around you as you drive through it
