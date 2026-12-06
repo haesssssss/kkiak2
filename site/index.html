@@ -61,7 +61,11 @@ body.mobile .dof.t1,body.mobile .dof.b1{display:none}
 .hud .n{font-size:clamp(24px,4vw,34px)!important} .hud .s{color:#e9e6ff!important}
 .leadout{height:95dvh}
 /* Overview: an opening page over the empty grid. Scrolling past it thins it away and the first scene starts. */
-#lede{--o:1;position:fixed;inset:0;z-index:9;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(#0c0a3a,#06051c 75%);opacity:var(--o);word-break:keep-all;color:#fff}
+#lede{--o:1;position:fixed;inset:0;z-index:9;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#17145e;opacity:var(--o);word-break:keep-all;color:#fff}
+#ledeSea{position:sticky;top:0;display:block;width:100%;height:100dvh;margin-bottom:-100dvh;pointer-events:none}
+#lede .lp,#lede .lout{position:relative}
+#lede h1,#lede p,#lede .lk{text-shadow:0 2px 18px #0d0b3acc}
+@media (min-width:900px){#lede .lp p{white-space:nowrap;max-width:none}}
 #lede .lp{min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.6vh,24px);width:min(760px,100vw - 44px);margin:0 auto;padding:calc(8vh + env(safe-area-inset-top,0px)) 0 calc(96px + env(safe-area-inset-bottom,0px))}
 #lede .lk{font-size:clamp(13px,2.2vw,16px);font-weight:700;letter-spacing:.14em;color:#f2c14e}
 #lede h1{margin:0;font-family:"Drift",var(--display);font-weight:400;font-size:clamp(26px,8.2vw,92px);line-height:1.08;letter-spacing:0;white-space:nowrap}
@@ -217,7 +221,7 @@ td .b{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;ma
 <div id="quest"><div class="qb"><i id="qB"></i></div><div class="qh"><div class="qt" id="qT"></div><div class="qn"><span>✓</span> <b id="qN">0/0</b></div></div><div class="qd" id="qD"></div></div>
 <div id="journal" hidden><div id="jS"></div></div><div id="jCue">스크롤하여 계속<i>↓</i></div><div id="jSubj"><span id="jSubjM"></span><em id="jSubjP"></em></div>
 
-<div id="lede"><div class="lp">
+<div id="lede"><canvas id="ledeSea"></canvas><div class="lp">
   <div class="lk">정보디자인 | 20241789 김해성</div>
   <h1>아무도 보지 못한 사람</h1>
   <p>지금부터 당신은 소방대원입니다. 구급차를 몰아 물에 빠진 사람을 구하는 역할을 맡습니다!</p>
@@ -981,6 +985,25 @@ function restart(){ if(!ready) return; const go=()=>{
     if(tAug){ tAug.visible=true; tDec.visible=false; } $("#intro").hidden=false; $("#howto").hidden=false; hop=4.5; hopV=0; baseY=GY; FX.wet=false; wet=0; };
   if(!$("#journal").hidden) closeJournal(go); else go(); }
 let ledeOpen=true;
+// Overview backdrop: the same low-poly dusk sea as the 3D world, drawn in 2D so it is there before the models load.
+{ const cv=$("#ledeSea"), x=cv.getContext("2d"), still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const BAND=[[38,35,142],[47,44,166],[59,56,184],[79,76,204]], FOG=[70,64,196], NX=22, NZ=15, Z0=2.2, Z1=46, CAM=3.1;
+  let W=0,H=0,dpr=1; const size=()=>{ dpr=Math.min(1.5,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); };
+  const hgt=(px,pz,t)=>Math.sin(px*.42+t*.9)*.32+Math.sin(pz*.55-t*.7+px*.2)*.36+Math.sin((px+pz)*.9+t*1.3)*.12;
+  const P=[]; for(let j=0;j<=NZ;j++){ P.push([]); for(let i=0;i<=NX;i++) P[j].push([0,0,0,0,0]); }
+  function draw(ms){ if(!ledeOpen) return; if(cv.clientWidth!==W||cv.clientHeight!==H) size(); const t=ms/1000; x.setTransform(dpr,0,0,dpr,0,0);
+    const hor=H*.40, f=H*.95, g=x.createLinearGradient(0,0,0,hor); g.addColorStop(0,"#15115a"); g.addColorStop(.7,"#3a34ae"); g.addColorStop(1,"#5a52d6"); x.fillStyle=g; x.fillRect(0,0,W,hor+2);
+    const sg=x.createRadialGradient(W*.74,hor,0,W*.74,hor,H*.5); sg.addColorStop(0,"rgba(214,190,255,.55)"); sg.addColorStop(.35,"rgba(160,130,255,.18)"); sg.addColorStop(1,"rgba(120,100,255,0)"); x.fillStyle=sg; x.fillRect(0,0,W,hor+2);
+    x.fillStyle="rgb("+FOG+")"; x.fillRect(0,hor,W,H-hor);
+    const asp=W/H; for(let j=0;j<=NZ;j++){ const u=j/NZ, z=Z0+(Z1-Z0)*u*u; for(let i=0;i<=NX;i++){ const px=(i/NX-.5)*2*(1.25*asp*z/.95+2), q=P[j][i], y=hgt(px,z,t); q[0]=W/2+px*f/z; q[1]=hor+(CAM-y)*f/z; q[2]=y; q[3]=px; q[4]=z; } }
+    for(let j=NZ-1;j>=0;j--) for(let i=0;i<NX;i++){ const a=P[j][i], b=P[j][i+1], c=P[j+1][i+1], d=P[j+1][i];
+      for(let k=0;k<2;k++){ const A=a, B=k?c:b, C=k?d:c;      // flat facet: slope toward the low sun picks one of the four water tones
+        const sl=((B[2]-A[2])/(B[3]-A[3]||1e-3))*.9-((C[2]-A[2])/((C[4]-A[4])||1e-3))*.6, v=Math.max(0,Math.min(.999,.5+sl*.9+(A[2]+B[2]+C[2])*.22)), col=BAND[Math.floor(v*4)], fg=Math.min(1,Math.pow((A[4]+B[4]+C[4])/3/Z1,1.25));
+        x.fillStyle="rgb("+Math.round(col[0]+(FOG[0]-col[0])*fg)+","+Math.round(col[1]+(FOG[1]-col[1])*fg)+","+Math.round(col[2]+(FOG[2]-col[2])*fg)+")";
+        x.beginPath(); x.moveTo(A[0],A[1]); x.lineTo(B[0],B[1]); x.lineTo(C[0],C[1]); x.closePath(); x.fill(); x.strokeStyle=x.fillStyle; x.lineWidth=.6; x.stroke(); } }
+    const sh=x.createLinearGradient(0,0,W*.75,0); sh.addColorStop(0,"rgba(13,11,58,.55)"); sh.addColorStop(1,"rgba(13,11,58,0)"); x.fillStyle=sh; x.fillRect(0,0,W,H);
+    if(!still) requestAnimationFrame(draw); }
+  size(); requestAnimationFrame(draw); addEventListener("resize",()=>{ if(ledeOpen&&still) requestAnimationFrame(draw); }); }
 { const L=$("#lede"), C=$("#ledeCue"), close=()=>{ if(!ledeOpen) return; ledeOpen=false; L.hidden=true; C.hidden=true; L.style.display="none"; C.style.display="none"; };
   const scrub=()=>{ if(!ledeOpen) return; const out=L.querySelector(".lout"), k=Math.max(0,Math.min(1,(L.scrollTop-(out.offsetTop-L.clientHeight))/(out.offsetHeight*.85))); const o=1-k*k; L.style.setProperty("--o",o); C.style.setProperty("--o",Math.max(0,1-k*4)); if(k>=.985) close(); };
   L.addEventListener("scroll",scrub,{passive:true});
