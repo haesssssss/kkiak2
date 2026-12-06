@@ -7,17 +7,21 @@
 <title>아무도 보지 못한 사람 — 겨울 익수사고</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* Layout: full-bleed 3D water world under a thin HUD; captions sit low like subtitles; the data sheet rises over the scene at the end. Single committed night look. */
 @font-face{font-family:"Drift";src:url("drift.ttf") format("truetype");font-display:swap}
-#arrow span,#quest .qt,#quest .qn,.hud .m,.hud .n,#howto,#toast,.btn{font-family:"Sueop","Noto Sans KR",system-ui,sans-serif!important}
+/* Everything is set in Pretendard; only the big emphasised numbers keep the skid-mark face. */
+.hud .m,.hud .n,#banner .bt,#arrow span,#toast,#quest .qt,#quest .qn,.jk,.step h2,.step p.say,#jSubj,#howto,.intro h1,.doc h2,.btn,#but span{font-weight:800;letter-spacing:-.01em}
+.step p,.lab,.big{font-weight:500} .step p b,.step p.big{font-weight:700}
+.hero .cnt{font-family:"Drift","Pretendard Variable",Pretendard,sans-serif} .hero small{font-weight:800}
 @font-face{font-family:"Sueop";src:url("sueopB.ttf") format("truetype");font-display:swap}
 :root{
   --bg:#07141f; --panel:#0e2233; --line:#1f3b52; --fg:#eef3f6; --muted:#8fa8ba; --gold:#f2c14e;
   --rescue:#3f8fcf; --death:#d6483c;
-  --display:"Drift","Sueop","Black Han Sans","Noto Sans KR",system-ui,sans-serif;
-  --body:"Sueop","Noto Sans KR",system-ui,-apple-system,sans-serif;
-  --mono:"Sueop","Noto Sans KR",system-ui,sans-serif;
+  --display:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --mono:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
