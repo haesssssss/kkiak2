@@ -985,25 +985,22 @@ function restart(){ if(!ready) return; const go=()=>{
     if(tAug){ tAug.visible=true; tDec.visible=false; } $("#intro").hidden=false; $("#howto").hidden=false; hop=4.5; hopV=0; baseY=GY; FX.wet=false; wet=0; };
   if(!$("#journal").hidden) closeJournal(go); else go(); }
 let ledeOpen=true;
-// Overview backdrop: the same low-poly dusk sea as the 3D world, drawn in 2D so it is there before the models load.
-{ const cv=$("#ledeSea"), x=cv.getContext("2d"), still=false;
-  const BAND=[[38,35,142],[47,44,166],[59,56,184],[79,76,204]], FOG=[70,64,196], NX=22, NZ=15, Z0=2.2, Z1=46, CAM=3.1;
-  let W=0,H=0,dpr=1; const size=()=>{ dpr=Math.min(1.5,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); };
-  const hgt=(px,pz,t)=>Math.sin(px*.42+pz*.18+t*1.5)*.34+Math.sin(pz*.62+t*2.6+px*.2)*.5+Math.sin((px-pz)*.95+t*3.1)*.16;      // swells roll toward the viewer
-  const P=[]; for(let j=0;j<=NZ;j++){ P.push([]); for(let i=0;i<=NX;i++) P[j].push([0,0,0,0,0]); }
-  function draw(ms){ if(!ledeOpen) return; if(cv.clientWidth!==W||cv.clientHeight!==H) size(); const t=ms/1000; x.setTransform(dpr,0,0,dpr,0,0);
-    const hor=H*.40, f=H*.95, g=x.createLinearGradient(0,0,0,hor); g.addColorStop(0,"#15115a"); g.addColorStop(.7,"#3a34ae"); g.addColorStop(1,"#5a52d6"); x.fillStyle=g; x.fillRect(0,0,W,hor+2);
-    const sg=x.createRadialGradient(W*.74,hor,0,W*.74,hor,H*.5); sg.addColorStop(0,"rgba(214,190,255,.55)"); sg.addColorStop(.35,"rgba(160,130,255,.18)"); sg.addColorStop(1,"rgba(120,100,255,0)"); x.fillStyle=sg; x.fillRect(0,0,W,hor+2);
-    x.fillStyle="rgb("+FOG+")"; x.fillRect(0,hor,W,H-hor);
-    const asp=W/H; for(let j=0;j<=NZ;j++){ const u=j/NZ, z=Z0+(Z1-Z0)*u*u; for(let i=0;i<=NX;i++){ const px=(i/NX-.5)*2*(1.25*asp*z/.95+2), q=P[j][i], y=hgt(px,z,t); q[0]=W/2+px*f/z; q[1]=hor+(CAM-y)*f/z; q[2]=y; q[3]=px; q[4]=z; } }
-    for(let j=NZ-1;j>=0;j--) for(let i=0;i<NX;i++){ const a=P[j][i], b=P[j][i+1], c=P[j+1][i+1], d=P[j+1][i];
-      for(let k=0;k<2;k++){ const A=a, B=k?c:b, C=k?d:c;      // flat facet: slope toward the low sun picks one of the four water tones
-        const sl=((B[2]-A[2])/(B[3]-A[3]||1e-3))*.9-((C[2]-A[2])/((C[4]-A[4])||1e-3))*.6, v=Math.max(0,Math.min(.999,.5+sl*.9+(A[2]+B[2]+C[2])*.22)), col=BAND[Math.floor(v*4)], fg=Math.min(1,Math.pow((A[4]+B[4]+C[4])/3/Z1,1.25));
-        x.fillStyle="rgb("+Math.round(col[0]+(FOG[0]-col[0])*fg)+","+Math.round(col[1]+(FOG[1]-col[1])*fg)+","+Math.round(col[2]+(FOG[2]-col[2])*fg)+")";
-        x.beginPath(); x.moveTo(A[0],A[1]); x.lineTo(B[0],B[1]); x.lineTo(C[0],C[1]); x.closePath(); x.fill(); x.strokeStyle=x.fillStyle; x.lineWidth=.6; x.stroke(); } }
-    const sh=x.createLinearGradient(0,0,W*.75,0); sh.addColorStop(0,"rgba(13,11,58,.55)"); sh.addColorStop(1,"rgba(13,11,58,0)"); x.fillStyle=sh; x.fillRect(0,0,W,H);
-    if(!still) requestAnimationFrame(draw); }
-  size(); requestAnimationFrame(draw); addEventListener("resize",()=>{ if(ledeOpen&&still) requestAnimationFrame(draw); }); }
+// Overview backdrop: the water seen from straight above, in the same four tones and flat facets as the 3D sea. Drawn in 2D so it is there before the models load.
+{ const cv=$("#ledeSea"), x=cv.getContext("2d"), BAND=[[30,28,120],[38,35,142],[47,44,166],[59,56,184],[79,76,204]];
+  let W=0,H=0,dpr=1,NX=0,NY=0,C=0,J=[]; const rnd=(i,j)=>{ const v=Math.sin(i*127.1+j*311.7)*43758.5453; return v-Math.floor(v); };
+  const size=()=>{ dpr=Math.min(1.5,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); C=Math.max(70,Math.min(150,Math.max(W,H)/9)); NX=Math.ceil(W/C)+4; NY=Math.ceil(H/C)+4; J=[]; for(let j=0;j<=NY;j++){ J.push([]); for(let i=0;i<=NX;i++) J[j].push([(rnd(i,j)-.5)*.7,(rnd(i+31,j+17)-.5)*.7]); } };
+  const hgt=(u,v,t)=>Math.sin(u*.55+v*.25+t*.9)*.5+Math.sin(v*.7-u*.3+t*1.3)*.42+Math.sin((u+v)*1.15-t*1.9)*.2;      // swells drifting across
+  const P=[]; function draw(ms){ if(!ledeOpen) return; if(cv.clientWidth!==W||cv.clientHeight!==H) size(); const t=ms/1000; x.setTransform(dpr,0,0,dpr,0,0);
+    const dx=(t*9)%C, dy=(t*5)%C, bi=Math.floor(t*9/C), bj=Math.floor(t*5/C);      // the whole surface slides slowly, so it reads as current
+    for(let j=0;j<=NY;j++){ P[j]=P[j]||[]; for(let i=0;i<=NX;i++){ const gi=i-bi, gj=j-bj, jx=(rnd(gi,gj)-.5)*.7, jy=(rnd(gi+31,gj+17)-.5)*.7, h=hgt(gi+jx,gj+jy,t); P[j][i]=[(i-2+jx)*C+dx+Math.sin(t*1.1+gi*.9+gj)*C*.06,(j-2+jy)*C+dy+Math.cos(t*.9+gj*.8-gi)*C*.06,h]; } }
+    for(let j=0;j<NY;j++) for(let i=0;i<NX;i++){ const a=P[j][i], b=P[j][i+1], c=P[j+1][i+1], d=P[j+1][i], flip=rnd(i-bi+7,j-bj+3)>.5;
+      for(let k=0;k<2;k++){ const A=flip?(k?b:a):(k?a:a), B=flip?(k?c:b):(k?c:b), D=flip?(k?d:d):(k?d:c);
+        const sl=(B[2]-A[2])*.9-(D[2]-A[2])*.6, v=Math.max(0,Math.min(.999,.48+sl*.42+(A[2]+B[2]+D[2])*.11)), col=BAND[Math.floor(v*5)];
+        x.fillStyle="rgb("+col+")"; x.beginPath(); x.moveTo(A[0],A[1]); x.lineTo(B[0],B[1]); x.lineTo(D[0],D[1]); x.closePath(); x.fill(); x.strokeStyle=x.fillStyle; x.lineWidth=.8; x.stroke(); } }
+    const sh=x.createLinearGradient(0,0,W*.8,0); sh.addColorStop(0,"rgba(13,11,58,.5)"); sh.addColorStop(1,"rgba(13,11,58,0)"); x.fillStyle=sh; x.fillRect(0,0,W,H);
+    const vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75); vg.addColorStop(0,"rgba(8,6,40,0)"); vg.addColorStop(1,"rgba(8,6,40,.55)"); x.fillStyle=vg; x.fillRect(0,0,W,H);
+    requestAnimationFrame(draw); }
+  size(); requestAnimationFrame(draw); }
 { const L=$("#lede"), C=$("#ledeCue"), close=()=>{ if(!ledeOpen) return; ledeOpen=false; L.hidden=true; C.hidden=true; L.style.display="none"; C.style.display="none"; };
   const scrub=()=>{ if(!ledeOpen) return; const out=L.querySelector(".lout"), k=Math.max(0,Math.min(1,(L.scrollTop-(out.offsetTop-L.clientHeight))/(out.offsetHeight*.85))); const o=1-k*k; L.style.setProperty("--o",o); C.style.setProperty("--o",Math.max(0,1-k*4)); if(k>=.985) close(); };
   L.addEventListener("scroll",scrub,{passive:true});
