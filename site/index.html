@@ -110,6 +110,8 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-12px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 #journal{--k:0;position:fixed;inset:0;z-index:7;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(rgba(10,8,56,calc(var(--k)*.72)),rgba(6,5,28,calc(var(--k)*.88)) 70%);backdrop-filter:blur(calc(var(--k)*11px));-webkit-backdrop-filter:blur(calc(var(--k)*11px));transition:opacity .45s;word-break:keep-all}
 .leadin{height:88dvh}
+/* the first step carries two results one under the other: what you just did, then what really happens */
+.step.duo .hero{font-size:clamp(64px,15vw,150px)} .step.duo .sw{gap:14px} .step.duo .duo2{margin-top:clamp(22px,5vh,48px)}
 #journal[hidden]{display:none}
 .step{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:64px max(22px,env(safe-area-inset-left,0px))}
 .step .sw{width:min(100%,760px);display:grid;gap:18px;justify-items:start}
@@ -898,9 +900,8 @@ function journal(m){
   const mdots=`<div class="dots rv" style="--i:3">${Array.from({length:tot},(_,i)=>`<b class="${i<got?"saved":"lost"}" style="transition-delay:${200+i*28}ms"></b>`).join("")}</div>`;
   const steps=[
     // 1 — what just happened in the game
-    step(`<div class="lab rv">방금 당신이 구한 사람</div><div class="jk ${aug?"ok":"bad"} rv" style="--i:1">${tot}명 중 ${got}명을 구했습니다</div><div class="hero ${aug?"":"bad"} rv" style="--i:2">${num(pct,"%")}</div>${mdots}`),
-    // 2 — what really happens
-    step(`<div class="lab rv">실제로 익수 사고에서 이만큼 구조됩니다</div><div class="hero ${aug?"":"bad"} rv" style="--i:1">${num(foundPct,"%")}</div><p class="rv" style="--i:2">${m+1}월에 물에서 실종된 사람 중 구조된 비율입니다. <b>${MISS[m]}%</b>를 끝내 찾지 못했습니다.</p><p class="src rv" style="--i:3">소방청 수난사고 실종자 구조 현황 2012~2023</p>`),
+    step(`<div class="lab rv">방금 당신이 구한 사람</div><div class="jk ${aug?"ok":"bad"} rv" style="--i:1">${tot}명 중 ${got}명을 구했습니다</div><div class="hero ${aug?"":"bad"} rv" style="--i:2">${num(pct,"%")}</div>${mdots}
+      <div class="lab rv duo2" style="--i:4">실제로 익수 사고에서 이만큼 구조됩니다</div><div class="hero ${aug?"":"bad"} rv" style="--i:5">${num(foundPct,"%")}</div><p class="rv" style="--i:6">${m+1}월에 물에서 실종된 사람 중 구조된 비율입니다. <b>${MISS[m]}%</b>를 끝내 찾지 못했습니다.</p><p class="src rv" style="--i:7">소방청 수난사고 실종자 구조 현황 2012~2023</p>`,"duo"),
     step(`<div class="lab rv">발견되기까지 걸린 시간</div><div class="hero ${aug?"":"bad"} rv" style="--i:1">${num(hrs,"시간")}</div><p class="rv" style="--i:2">${aug?"중앙값입니다.":"8월의 "+(FOUND[DECM]/FOUND[AUG]).toFixed(1)+"배입니다."}</p>${bars(FOUND[AUG],Math.round(FOUND[DECM]),FOUND[DECM],"시간",aug?"a":"b")}`),
     // 3 — how many accidents
     step(`<div class="lab rv">이만큼 생기고</div><div class="hero rv" style="--i:1">${num(DROWN[m],"건")}</div><p class="rv" style="--i:2">익수 사고로 구조대가 출동한 건수입니다. ${aug?"":"8월의 4분의 1입니다."}</p>${bars(DROWN[AUG],DROWN[DECM],DROWN[AUG],"건",aug?"a":"b")}`),
@@ -933,7 +934,7 @@ function journal(m){
   S.innerHTML=`<div class="leadin"></div>`+steps.join("")+(aug?`<div class="leadout"></div>`:"");
   jOut={aug,moved:false,done:false};
   // the subject stays pinned at the top-left; only its particle changes from screen to screen, so each screen completes the sentence
-  { const SUBJ=["","는","가","가","에게",null].map(p=>p==null?null:[(m+1)+"월에 익수자",p]).concat(aug?[]:MORE_SUBJ); S.querySelectorAll(".step").forEach((s,i)=>{ const q=SUBJ[i]; s.dataset.subj=q?q[0]+"|"+q[1]:"-"; }); $("#jSubj").dataset.cur="?"; }
+  { const SUBJ=["","가","가","에게",null].map(p=>p==null?null:[(m+1)+"월에 익수자",p]).concat(aug?[]:MORE_SUBJ); S.querySelectorAll(".step").forEach((s,i)=>{ const q=SUBJ[i]; s.dataset.subj=q?q[0]+"|"+q[1]:"-"; }); $("#jSubj").dataset.cur="?"; }
   S.querySelectorAll(".cnt").forEach(c=>{ c.textContent="0"; });
   const ag=$("#jAgain"); if(ag&&!aug) ag.onclick=restart;
   j.hidden=false; j.scrollTop=0; j.style.opacity=1; running=false; me.v=0; $("#jCue").hidden=false; jScrub();
