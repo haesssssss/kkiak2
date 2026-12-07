@@ -992,10 +992,11 @@ function restart(){ if(!ready) return; const go=()=>{
     lettersReset(); litterReset(); failsA=0; fails=0; people.forEach(p=>{ p.saved=false; p.board=false; p.failed=false; p.sink=0; p.splash=0; p.doomed=false; p.due=0; p.claim=null; p.g.visible=true; p.g.scale.setScalar(.72); p.g.position.y=0; p.g.userData.body.forEach(o=>o.visible=true); p.g.userData.ring.material=ringMat; });
     REC.length=0; rep=null; roadB.lim=0; me.x=0; me.z=0; me.h=H0; me.v=0; seasonK=0; setSeason(0); fleet.forEach(f=>{ f.state=0; f.c.visible=false; }); sinkRoad(roadA); sinkRoad(roadB); chevs.forEach(g=>g.visible=false); beacon.visible=false;
     banner(null); $("#alert").classList.remove("on"); $("#quest").classList.remove("on"); $("#arrow").hidden=true; document.body.classList.remove("live");
-    phase=0; tPhase=0; moved=0; tick.t0=0; tick.hold=0; running=false; revHold=false; revOn=true; revT=0; popT=0; revU.uRevR.value=0; grid.visible=ring.visible=true; setArc(1); scene.background.copy(DARK); glows.forEach(g=>g.visible=true);
-    if(tAug){ tAug.visible=true; tDec.visible=false; } $("#intro").hidden=false; $("#howto").hidden=false; hop=4.5; hopV=0; baseY=GY; FX.wet=false; wet=0; };
+    phase=0; tPhase=0; moved=0; tick.t0=0; tick.hold=0; running=false; revHold=false; revOn=true; revT=0; popT=-1; revU.uRevR.value=0; grid.visible=ring.visible=true; setArc(1); scene.background.copy(DARK); glows.forEach(g=>g.visible=true);
+    if(tAug){ tAug.visible=true; tDec.visible=false; } $("#intro").hidden=false; $("#howto").hidden=true; hop=4.5; hopV=0; baseY=GY; FX.wet=false; wet=0;
+    ready=false; car.visible=false; if(ledeReopen) ledeReopen(); };      // back to the overview: the first scene starts again once it is scrolled away
   if(!$("#journal").hidden) closeJournal(go); else go(); }
-let ledeOpen=true;
+let ledeOpen=true, ledeDraw=null, ledeReopen=null;
 // Overview backdrop: the water seen from straight above, in the same four tones and flat facets as the 3D sea. Drawn in 2D so it is there before the models load.
 { const cv=$("#ledeSea"), x=cv.getContext("2d"), BAND=[[30,28,120],[38,35,142],[47,44,166],[59,56,184],[79,76,204]];
   let W=0,H=0,dpr=1,NX=0,NY=0,C=0,J=[]; const rnd=(i,j)=>{ const v=Math.sin(i*127.1+j*311.7)*43758.5453; return v-Math.floor(v); };
@@ -1011,8 +1012,9 @@ let ledeOpen=true;
     const sh=x.createLinearGradient(0,0,W*.8,0); sh.addColorStop(0,"rgba(13,11,58,.5)"); sh.addColorStop(1,"rgba(13,11,58,0)"); x.fillStyle=sh; x.fillRect(0,0,W,H);
     const vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75); vg.addColorStop(0,"rgba(8,6,40,0)"); vg.addColorStop(1,"rgba(8,6,40,.55)"); x.fillStyle=vg; x.fillRect(0,0,W,H);
     requestAnimationFrame(draw); }
-  size(); requestAnimationFrame(draw); }
+  size(); requestAnimationFrame(draw); ledeDraw=draw; }
 { const L=$("#lede"), C=$("#ledeCue"), close=()=>{ if(!ledeOpen) return; ledeOpen=false; L.hidden=true; C.hidden=true; L.style.display="none"; C.style.display="none"; };
+  ledeReopen=()=>{ if(ledeOpen) return; ledeOpen=true; L.hidden=false; C.hidden=false; L.style.display=""; C.style.display=""; L.scrollTop=0; L.style.setProperty("--o",1); C.style.setProperty("--o",1); if(ledeDraw) requestAnimationFrame(ledeDraw); };
   const scrub=()=>{ if(!ledeOpen) return; const out=L.querySelector(".lout"), k=Math.max(0,Math.min(1,(L.scrollTop-(out.offsetTop-L.clientHeight))/(out.offsetHeight*.85))); const o=1-k*k; L.style.setProperty("--o",o); C.style.setProperty("--o",Math.max(0,1-k*4)); if(k>=.985) close(); };
   L.addEventListener("scroll",scrub,{passive:true});
   C.addEventListener("click",()=>{ const t0=performance.now(), a=L.scrollTop, b=L.scrollHeight-L.clientHeight, go=n=>{ if(!ledeOpen) return; const u=Math.min(1,(n-t0)/1100), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; L.scrollTop=a+(b-a)*e; scrub(); if(u<1) requestAnimationFrame(go); else close(); }; requestAnimationFrame(go); });
