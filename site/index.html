@@ -922,7 +922,7 @@ function journal(m){
       // the question
       step(`<div class="lab rv">그래서 물었습니다</div><p class="say rv" style="--i:1">왜 겨울에는<br>구조자를 찾지 못할까?</p><p class="rv" style="--i:2">소방청의 수난사고 실종자 기록 349건을 다시 보았습니다. 투신으로 분류된 185건은 빼고, <b>사고 164건</b>만 계절로 나눴습니다.</p>`),
       // summer: we know why
-      step(`<div class="lab rv">왜 빠졌는지 압니다</div><div class="hero rv" style="--i:1">${num(74,"%")}</div><p class="rv" style="--i:2">여름 사고 84건 가운데 62건은 원인을 알 수 있습니다. 폭우, 물놀이, 급류.</p>${cd([[27,"k1"],[15,"k2"],[11,"k3"],[9,"k4"],[22,"unk"]],[["k1","태풍·호우 27"],["k2","물놀이 15"],["k3","급류 11"],["k4","그 밖 9"],["unk","모름 22"]])}`),
+      step(`<div class="lab rv">소방청이 왜 빠졌는지 그 이유를 압니다</div><div class="hero rv" style="--i:1">${num(74,"%")}</div><p class="rv" style="--i:2">여름 사고 84건 가운데 62건은 원인을 알 수 있습니다. 폭우, 물놀이, 급류.</p>${cd([[27,"k1"],[15,"k2"],[11,"k3"],[9,"k4"],[22,"unk"]],[["k1","태풍·호우 27"],["k2","물놀이 15"],["k3","급류 11"],["k4","그 밖 9"],["unk","모름 22"]])}`),
       // winter: we do not
       step(`<div class="lab rv">왜 빠졌는지 모릅니다</div><div class="hero bad rv" style="--i:1">${num(74,"%")}</div><p class="rv" style="--i:2">겨울 사고 19건 가운데 14건은 원인을 모르거나 <b>‘실종 사고’</b>입니다.</p>${cd([[3,"k1"],[1,"k2"],[1,"k3"],[14,"unk"]],[["k1","배 전복 3"],["k2","어패류 채취 1"],["k3","급류 1"],["unk","모름 14"]])}`),
       // nobody saw
