@@ -115,7 +115,7 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-12px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 #journal{--k:0;position:fixed;inset:0;z-index:7;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(rgba(10,8,56,calc(var(--k)*.72)),rgba(6,5,28,calc(var(--k)*.88)) 70%);backdrop-filter:blur(calc(var(--k)*11px));-webkit-backdrop-filter:blur(calc(var(--k)*11px));transition:opacity .45s;word-break:keep-all}
 .leadin{height:88dvh}
-.srcs{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:clamp(14px,2.2vw,17px);line-height:1.5;font-weight:500;color:#dcd8ff} .srcs li{padding-left:16px;position:relative} .srcs li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.srcs{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:clamp(14px,2.2vw,17px);line-height:1.5;font-weight:500;color:#dcd8ff} .srcs li{padding-left:16px;position:relative} .srcs a{color:#cfe0ff;text-decoration:underline;text-underline-offset:3px} .srcs li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .srcp{display:flex;align-items:center;gap:14px;margin-top:8px} .srcp img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#fff;flex:none} .srcp b{display:block;font-size:clamp(16px,2.6vw,20px);font-weight:800;color:#fff} .srcp span{display:block;font-size:14px;font-weight:500;color:#b9b4ee;margin-top:2px}
 /* the window section: the sheet thins, the 3D islands show through, and short cards scroll over them */
 .step.win{display:block;min-height:0;padding:0;position:relative;--w:0}
@@ -958,6 +958,12 @@ function journal(m){
         <li>소방청 중앙119구조본부 보도자료, 동계 수난구조 전문훈련 (2022.1.24)</li>
         <li>질병관리청, 응급실손상환자심층조사 2021~2025 (2026.7.24 발표)</li>
         <li>경기도, ‘세상에서 가장 안전한 목욕탕’ 가이드라인 (2025)</li>
+        <li>한국항해항만학회지, 「해양수색구조 의사결정지원을 위한 익수자 생존시간 고찰」 (2023)</li>
+        <li><a href="https://www.kdca.go.kr/bbs/kdca/42/311895/artclView.do" target="_blank" rel="noopener">질병관리청 보도자료, 「익수사고 10명 중 3명 사망, 물놀이 안전 수칙 준수 당부」 (2026.7.24)</a></li>
+        <li><a href="https://www.newsis.com/view/NISX20260723_0003720940" target="_blank" rel="noopener">뉴시스, 「익수사고 10명 중 3명 사망…여름 어린이·겨울 어르신↑」 (2026.7.23)</a></li>
+        <li><a href="https://www.segye.com/newsView/20260724502812" target="_blank" rel="noopener">세계일보, 「익수사고는 여름철·주말·오후에 많이 발생」 (2026.7.24)</a></li>
+        <li><a href="https://www.hankyung.com/article/202505292920h" target="_blank" rel="noopener">한국경제, 경기도 ‘세상에서 가장 안전한 목욕탕’ 가이드라인 공개 (2025.5.29)</a></li>
+        <li><a href="https://www.wikitree.co.kr/articles/1136451" target="_blank" rel="noopener">위키트리, 「“물에 엎드려 떠 있다”…목욕탕서 60·70대 잇따라 사망 사고」</a></li>
       </ul><div class="srcp rv" style="--i:2"><img src="src_uncle.jpg" alt="소방관삼촌 채널" width="72" height="72" loading="lazy"><div><b>유튜브 ‘소방관삼촌’ 채널</b><span>나경진 소방관</span></div></div>`)
     ); }
   S.innerHTML=`<div class="leadin"></div>`+steps.join("")+(aug?`<div class="leadout"></div>`:"");
