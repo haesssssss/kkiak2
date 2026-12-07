@@ -1081,7 +1081,7 @@ function tick(){
   stepRoad(roadA,t); stepRoad(roadB,t); chevs.forEach((g,i)=>{ if(g.visible) g.children[0].material.opacity=Math.max(0,Math.sin(t*5-i*.9))*.95; });
   roadChevs(phase===1?roadA:phase===4?roadB:null,phase===1?I1:goalS,SL(me.x,me.z)[0],t,t);
   // phase logic
-  if(phase===0&&running&&tick.t0&&(t-tick.t0>6&&moved>30||t-tick.t0>12)) setPhase(1); if(phase===0&&running&&!tick.t0) tick.t0=t;
+  if(phase===0&&running&&tick.t0&&(t-tick.t0>2.5&&moved>10||t-tick.t0>6)) setPhase(1); if(phase===0&&running&&!tick.t0) tick.t0=t;
   if(phase===1&&Math.abs(ms-I1)<4.6&&Math.abs(ml)<2.9) setPhase(2);        // park inside the marked bay
   if(phase===2&&tPhase>2.5&&!people.some(p=>p.m===AUG&&!p.saved&&!p.doomed)&&!fleet.some(f=>f.state===1)) { if(!tick.hold){ tick.hold=t; for(const p of people){ if(p.m===AUG&&p.doomed&&!p.failed){ p.failed=true; p.sink=t+.2+Math.random()*1.4; p.splash=0; failsA++; } } } if(t-tick.hold>3.6){ tick.hold=0; setPhase(3); } }
   if((phase>=4||revHold&&jOut.done)&&seasonK<1){ seasonK=Math.min(1,seasonK+dt/3.5); setSeason(seasonK); if(revOn){ const k=revHold?0:Math.min(1,revT/1.9); mixc(_sky,PAL.sky,seasonK); scene.background.copy(DARK).lerp(_sky,k*k); } }
