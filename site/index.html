@@ -176,7 +176,7 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 .dots b.k1{background:#f2c14e} .dots b.k2{background:#5bc8ff} .dots b.k3{background:#8be07a} .dots b.k4{background:#c9a6ff} .dots b.unk{background:#55527c}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#d9d6ff} .lg span{display:inline-flex;align-items:center;gap:6px} .lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .lg i.k1{background:#f2c14e} .lg i.k2{background:#5bc8ff} .lg i.k3{background:#8be07a} .lg i.k4{background:#c9a6ff} .lg i.unk{background:#55527c}
-.step p.say .bad{color:#ff6a5e} .big .bad{color:#ff6a5e} .say .gold{color:var(--gold)}
+.step p.say .bad{color:#ff6a5e} .big .bad{color:#ff6a5e} .big .gold{color:var(--gold)} .say .gold{color:var(--gold)}
 @keyframes flip{from{transform:translateY(.5em) rotateX(80deg);opacity:0}to{transform:none;opacity:1}}
 .step .sw{padding-top:clamp(40px,9vh,90px)}
 #jCue{z-index:8;transition:opacity .25s}
@@ -953,7 +953,7 @@ function journal(m){
         <div class="wcard rv"><p>겨울에는 익수자를 찾기가 더 어렵습니다. 왜일까요?</p></div>
         <div class="wcard rv"><p><b>대중목욕탕처럼 폐쇄적이고 비교적 사람이 적은 공간</b>에서 벌어지기 때문입니다.</p><p class="src">70세 이상 익수 환자의 68.9%가 목욕탕 등 다중이용시설에서 사고를 당했습니다. 질병관리청 응급실손상환자심층조사 2021~2025</p></div></section>`,
       // was nothing done? — it was
-      step(`<div class="lab rv">그렇다면 노력을 하지 않았을까요?</div><p class="say rv" style="--i:1">아닙니다.</p><div class="hero rv" style="--i:2">${num(1999,"년")}</div><p class="rv" style="--i:3">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다.</p><p class="src rv" style="--i:4">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
+      step(`<div class="lab rv">그렇다면 노력을 하지 않았을까요?</div><p class="say rv" style="--i:1">아닙니다.</p><p class="big rv" style="--i:2">소방청은 <span class="gold">1999년</span>부터 지속적으로 노력했습니다.</p><p class="rv" style="--i:3">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다.</p><p class="src rv" style="--i:4">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
       // why it has not changed
       step(`<div class="itvs rv"><img src="src_uncle.jpg" alt="" width="44" height="44"><div><b>나경진 소방관</b><span>유튜브 ‘소방관삼촌’</span></div></div><div class="lab rv" style="--i:1">그런데 왜 바뀌지 않을까요?</div><p class="say rv" style="--i:2">익수사고는 <span class="gold">4분</span> 정도의<br>골든타임 안에 대처해야 합니다.</p><p class="big rv" style="--i:3">하지만 겨울에 발생하는 익수사고는 <span class="bad">발견이 늦어</span> 대처하기 어려운 경우가 많습니다. 특히 70대 이상 노인이 취약합니다.</p><p class="rv" style="--i:4">응급실에 실려 온 70세 이상 익수 환자는 <b>절반(51.4%)</b>이 숨졌습니다.</p><p class="src rv" style="--i:5">나경진 소방관 인터뷰 내용을 정리 · 질병관리청 응급실손상환자심층조사 2021~2025</p>`),
       // what should be added
