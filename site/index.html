@@ -1074,7 +1074,7 @@ function tick(){
   // loading: the ring draws itself around the empty grid as files arrive. When it closes, the world pops in inside it and the car drops.
   if(!ready){ const target=loaded/TOTAL; loadK+=(target-loadK)*Math.min(1,dt*5); if(target>=1&&loadK>.985) loadK=1;
     // the ring always takes a moment to draw once the overview is gone, even when the files are already there, so the loading is seen
-    if(ledeOpen) tick.ringK=0; else tick.ringK=Math.min(1,(tick.ringK||0)+dt/1.7); { const r=tick.ringK||0, e=r<.5?2*r*r:1-Math.pow(-2*r+2,2)/2; setArc(Math.min(loadK,e)); } ring.position.set(me.x,GY+.05,me.z); ring.scale.setScalar(REV0);
+    if(ledeOpen) tick.ringK=0; else tick.ringK=Math.min(1,(tick.ringK||0)+dt/1); { const r=tick.ringK||0, e=r<.5?2*r*r:1-Math.pow(-2*r+2,2)/2; setArc(Math.min(loadK,e)); } ring.position.set(me.x,GY+.05,me.z); ring.scale.setScalar(REV0);
     if(loadK>=1&&tick.ringK>=1&&!ledeOpen){ ready=true; popT=0; car.visible=true; hop=4.5; hopV=0; $("#loader").hidden=true; $("#howto").hidden=false; $("#intro").style.pointerEvents="none"; } }
   if(popT>=0){ popT+=dt; const k=Math.min(1,popT/.55), u=k-1, e=1+2.7*u*u*u+1.7*u*u; revU.uRevR.value=REV0*e; if(k>=1){ popT=-1; revU.uRevR.value=REV0; } }
   // reveal circle follows the car; on the first call it sweeps outward until the whole world is in
