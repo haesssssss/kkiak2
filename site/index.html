@@ -129,11 +129,18 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 .srcs{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:clamp(14px,2.2vw,17px);line-height:1.5;font-weight:500;color:#dcd8ff} .srcs li{padding-left:16px;position:relative} .srcs a{color:#cfe0ff;text-decoration:underline;text-underline-offset:3px} .srcs li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .srcp{display:flex;align-items:center;gap:14px;margin-top:8px} .srcp img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#fff;flex:none} .srcp b{display:block;font-size:clamp(16px,2.6vw,20px);font-weight:800;color:#fff} .srcp span{display:block;font-size:14px;font-weight:500;color:#b9b4ee;margin-top:2px}
 /* the window section: the sheet thins, the 3D islands show through, and short cards scroll over them */
-.step.win{display:block;min-height:0;padding:0;position:relative;--w:0}
-.wsticky{position:sticky;top:0;height:100vh;height:100dvh;margin-bottom:-100vh;margin-bottom:-100dvh;opacity:var(--w);pointer-events:none}
+.step.win{display:block;place-items:normal;min-height:0;padding:0;position:relative;--w:0}
+.wsticky{position:sticky;top:0;width:100%;justify-self:stretch;height:100vh;height:100dvh;margin-bottom:-100vh;margin-bottom:-100dvh;opacity:var(--w);pointer-events:none}
 .wline{position:absolute;left:50%;top:14%;bottom:10%;width:2px;background:linear-gradient(#fff0,#ffffffb0 18%,#ffffffb0 82%,#fff0)}
 .wl,.wr{position:absolute;top:calc(11vh + env(safe-area-inset-top,0px));font-family:var(--display);font-weight:800;font-size:clamp(26px,5.4vw,56px);color:#fff;text-shadow:0 3px 18px #0009}
 .wl{right:calc(50% + 22px);color:var(--gold)} .wr{left:calc(50% + 22px);color:#9fc4ff}
+.win2 .wsticky+.wcard{margin-top:150vh}
+#wTitle{position:absolute;left:0;right:0;top:50%;margin:0;text-align:center;font-family:"Drift",var(--display);font-weight:400;font-size:clamp(30px,8.6vw,120px);line-height:1.05;white-space:nowrap;color:#fff;text-shadow:0 4px 0 #1a0d3c,0 10px 40px #000c;opacity:0;transform:translateY(-50%) scale(1.25);transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.2,1)} #wTitle.on{opacity:1;transform:translateY(-50%) scale(1)}
+#wAlerts{position:absolute;inset:0;overflow:hidden} .walert{position:absolute;left:0;top:0;width:0;height:0}
+.walert span{position:absolute;left:0;top:0;transform:translate(-50%,-40%) scale(.2);opacity:0;display:flex;align-items:center;gap:6px;white-space:nowrap;padding:7px 13px 7px 10px;border-radius:999px;background:#ff3b30;color:#fff;font-family:var(--display);font-weight:800;font-size:clamp(13px,1.7vw,17px);box-shadow:0 6px 18px #ff3b3088,0 0 0 2px #fff inset;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .25s}
+.walert.on span{transform:translate(-50%,-100%) scale(1);opacity:1}
+.walert span::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#ff3b30}
+.walert i{width:9px;height:9px;border-radius:50%;background:#fff;animation:walPing 1s ease-out infinite} @keyframes walPing{0%{box-shadow:0 0 0 0 #ffffffcc}100%{box-shadow:0 0 0 12px #fff0}}
 .wcard{position:relative;width:min(100vw - 36px,600px);margin:0 auto;padding:18px 22px;border-radius:14px;background:#0a0838e0;box-shadow:0 12px 40px #0008}
 .wsticky+.wcard{margin-top:118vh} .wcard+.wcard{margin-top:62vh} .wcard:last-child{margin-bottom:70vh}
 .wcard p{margin:0;font-size:clamp(19px,3.2vw,28px);line-height:1.45;font-weight:700;color:#fff;text-wrap:balance} .wcard p b{color:var(--gold)} .wcard p.src{margin-top:10px;font-size:12px;font-weight:500;color:#b9b4ee;line-height:1.5}
@@ -873,7 +880,7 @@ const lampL=[0,1,2].map(()=>{ const L=new THREE.PointLight(0xffb060,0,17,1.4); L
 function lampLights(dt){ if(!tick.lampC) tick.lampC=lamps.map(g=>{ g.updateWorldMatrix(true,false); const v=new THREE.Vector3().setFromMatrixPosition(g.matrixWorld); return {g,x:v.x,z:v.z}; });
   if((lampTick++%5)===0){ const near=[]; for(const c of tick.lampC){ if(c.g.parent&&c.g.parent.visible===false) continue; const d=Math.hypot(c.x-me.x,c.z-me.z); if(d<26) near.push([d,c]); } near.sort((a,b)=>a[0]-b[0]); lampL.forEach((L,i)=>{ L.userData.tg=near[i]?near[i][1]:null; }); }
   for(const L of lampL){ const c=L.userData.tg; if(c&&(L.userData.cur!==c)){ if(L.intensity<.06){ L.userData.cur=c; L.position.set(c.x,3.3,c.z); } else { L.intensity=Math.max(0,L.intensity-dt*5); continue; } } const want=c?1.25+nightK*.5:0; L.intensity+=(want-L.intensity)*Math.min(1,dt*5); } }
-const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],null,null,null,null,null];
+const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],null,null,null,null,null,null];
 let steerVis=0, steerIn=0, spin=0, wet=0, jOut={aug:false,moved:false,done:false};
 // a tall red beam over the scene of the accident, so the destination reads from far away
 const beacon=new THREE.Group(); { const BW=8.4, BD=4.6, red=0xff4a3e, mk=(w,h,d,op)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:red,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
@@ -962,6 +969,9 @@ function journal(m){
       step(`<div class="itvs rv"><img src="src_uncle.jpg" alt="" width="44" height="44"><div><b>나경진 소방관</b><span>유튜브 ‘소방관삼촌’</span></div></div><div class="lab rv" style="--i:1">그런데 왜 바뀌지 않을까요?</div><p class="say rv" style="--i:2">익수사고는 <span class="gold">4분</span> 정도의<br>골든타임 안에 대처해야 합니다.</p><p class="big rv" style="--i:3">하지만 겨울에 발생하는 익수사고는 <span class="bad">발견이 늦어</span> 대처하기 어려운 경우가 많습니다. 특히 70대 이상 노인이 취약합니다.</p><p class="rv" style="--i:4">응급실에 실려 온 70세 이상 익수 환자는 <b>절반(51.4%)</b>이 숨졌습니다.</p><p class="src rv" style="--i:5">나경진 소방관 인터뷰 내용을 정리 · 질병관리청 응급실손상환자심층조사 2021~2025</p>`),
       // what should be added
       step(`<div class="lab rv">그래서</div><p class="say rv" style="--i:1">기존 동계 훈련에 더해,<br><span class="gold">대중목욕탕의 신고 체계</span>를<br>확실히 해야 합니다.</p><p class="rv" style="--i:2">경기도 안성의 한 공공목욕탕은 곳곳에 SOS 호출 버튼을 달고, 사고 예방을 맡는 인력을 상주시켰습니다. 빨리 알아차리면, 구할 수 있습니다.</p>`),
+      // the winter island alone, with reports going up from the buildings
+      `<section class="step win win2"><div class="wsticky"><div id="wAlerts"></div><h2 id="wTitle">아무도 보지 못한 사람</h2></div>
+        <div class="wcard rv"><p>건물 안에서도 <b>바로 신고가 올라오는 체계</b>가 있다면, 골든타임 안에 닿을 수 있습니다.</p></div></section>`,
       // sources
       step(`<div class="lab rv">출처</div><ul class="srcs rv" style="--i:1">
         <li>소방청, 구조활동현황 (2025)</li>
@@ -999,7 +1009,7 @@ function jScrub(){ const j=$("#journal"); if(j.hidden) return; const vh=j.client
   let out=0; if(jOut.aug&&!jOut.done){ out=cl((j.scrollTop+vh-(j.scrollHeight-vh*.8))/(vh*.72));
     if(out>0&&!jOut.moved){ jOut.moved=true; me.x=0; me.z=0; me.h=H0; me.v=0; if(REC.length>2){ me.x=REC[0].x; me.z=REC[0].z; me.h=REC[0].h; } baseY=GY; FX.wet=false; wet=0; fleet.forEach(q=>{ q.state=0; q.c.visible=false; }); people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); sinkRoad(roadA); seasonK=.001; revHold=true; revOn=true; revT=0; popT=-1; revU.uRevR.value=0; grid.visible=ring.visible=true; setArc(1); scene.background.copy(DARK); { const off=31, ax=D.x*5, az=D.z*5; camera.position.set(me.x+ax+off*.75,off*1.05,me.z+az+off*.75); } }
     if(out>=.985){ jOut.done=true; $("#jSubj").classList.remove("on"); j.hidden=true; j.style.setProperty("--k",0); running=true; popT=0; hop=4.5; hopV=0; setTimeout(()=>{ if(!revHold) return; revHold=false; revT=0; if(phase===3) setPhase(4); },700); return; } }
-  let wk=0; { const wn=j.querySelector(".win"); if(wn){ const r=wn.getBoundingClientRect(); wk=ez(cl((vh*.8-r.top)/(vh*.55)))*ez(cl((r.bottom-vh*.3)/(vh*.5))); wn.style.setProperty("--w",wk.toFixed(3)); dioRise=cl((vh*.75-r.top)/(vh*.95)); } dioK=wk; }
+  let wk=0; { let wm=1; j.querySelectorAll(".win").forEach(wn=>{ const r=wn.getBoundingClientRect(), v=ez(cl((vh*.8-r.top)/(vh*.55)))*ez(cl((r.bottom-vh*.3)/(vh*.5))); wn.style.setProperty("--w",v.toFixed(3)); if(v>wk){ wk=v; wm=wn.classList.contains("win2")?2:1; } }); dioK=wk; if(wk>0) dioMode=wm; }
   const k=Math.min(cl(j.scrollTop/(vh*.75)),1-out)*(1-wk*.96); j.style.setProperty("--k",k.toFixed(3));
   { const sj=$("#jSubj"); let cur="-", bd=1e9; j.querySelectorAll(".step").forEach(s=>{ const r=s.getBoundingClientRect(), d=Math.abs(r.top+r.height/2-vh/2); if(d<bd){ bd=d; cur=s.dataset.subj; } }); if(j.scrollTop<vh*.45||out>.2) cur="-";
     if(sj.dataset.cur!==cur){ sj.dataset.cur=cur; if(cur==="-") sj.classList.remove("on"); else { sj.classList.add("on"); const [pre,pt]=cur.split("|"), p=$("#jSubjP"), mm=$("#jSubjM"); if(mm.textContent!==pre){ mm.classList.remove("flip"); void mm.offsetWidth; mm.textContent=pre; mm.classList.add("flip"); } if(p.textContent!==pt){ p.classList.remove("flip"); void p.offsetWidth; p.textContent=pt; p.classList.add("flip"); } } } } $("#jCue").style.opacity=String(j.scrollTop<vh*.15?1:(out>.3||j.scrollTop+vh>j.scrollHeight-60?0:.55));
@@ -1074,9 +1084,9 @@ $("#redo").onclick=restart;
 const clock=new THREE.Clock(); const tmp=new THREE.Vector3();
 // Two islands side by side for the journal: the summer one stands in open water with people floating round it, the winter one is walled in by buildings.
 // They sit on empty water well away from the route and rise out of it when the journal opens a window onto the 3D world.
-let DIO=null, dioOff=false, dioK=0, dioRise=0; const DIOC=W(-190,24);
+let DIO=null, dioOff=false, dioK=0, dioRise=0, dioMode=1; const DIOC=W(-190,24), DIOW=W(-171,24);
 function dioStep(t){ if($("#journal").hidden) dioK=0; if(dioOff) return;
-  try{ if(!DIO){ if(dioK<=0||!mkBld) return; const g=new THREE.Group(); place(g,-190,24,0); const ppl=[], parts=[], tag=(o,d)=>{ parts.push({o,d,s:o.scale.x,y:o.position.y}); return o; };
+  try{ if(!DIO){ if(dioK<=0||!mkBld) return; const g=new THREE.Group(); place(g,-190,24,0); const ppl=[], parts=[], blds=[], tag=(o,d)=>{ parts.push({o,d,s:o.scale.x,y:o.position.y,left:o.position.x<0}); return o; };
       const isle=(x,r,col)=>{ const b=new THREE.Mesh(new THREE.CylinderGeometry(r,r+1.4,1.6,18),toon(col)); b.position.set(x,-.25,0); b.receiveShadow=true; g.add(tag(b,x<0?0:.18));
         const ln=new THREE.Mesh(new THREE.BoxGeometry(13,.05,9.6),[sideMatP,sideMatP,lotMat,sideMatP,sideMatP,sideMatP]); ln.position.set(x,GY+.03,0); ln.receiveShadow=true; g.add(tag(ln,x<0?.12:.3)); };
       // summer: a sandy island, open water, people everywhere you look
@@ -1088,15 +1098,21 @@ function dioStep(t){ if($("#journal").hidden) dioK=0; if(dioOff) return;
       // winter: the same lot, hemmed in on every side
       { const b=new THREE.Mesh(new THREE.CylinderGeometry(17,18.2,1.6,22),toon(0xcfc8ea)); b.position.set(19,-.25,0); b.receiveShadow=true; g.add(tag(b,.1)); }
       isle(19,9.2,0xcfc8ea); const row=[["C",-12.5,-12,.3],["A",-6.5,-13,.33],["H",0,-13.5,.36],["C",6.5,-13,.3],["B",12.5,-12,.28],["A",-15,-4,.3],["H",15,-4,.3],["B",-13,9.5,.24],["A",-5,11.5,.24],["H",3,11.5,.22],["C",11,10,.2],["A",15.5,4,.22]];
-      row.forEach(([ty,x,z,sc],i)=>{ const bd=mkBld(ty,sc); bd.position.set(19+x,GY,z); g.add(tag(bd,.42+i*.07)); });
+      row.forEach(([ty,x,z,sc],i)=>{ const bd=mkBld(ty,sc); bd.position.set(19+x,GY,z); g.add(tag(bd,.42+i*.07)); blds.push({o:bd,h:BLD[ty].h*sc}); });
       const l1=new THREE.PointLight(0xffdca8,1.1,46,1.6); l1.position.set(-19,13,6); const l2=new THREE.PointLight(0xa9b8ff,.9,52,1.6); l2.position.set(19,16,8); g.add(l1,l2);
-      scene.add(g); DIO={g,ppl,parts,T:0,last:t,cam:new THREE.Vector3(),at:new THREE.Vector3(DIOC[0],1.5,DIOC[1])}; }
+      scene.add(g); DIO={g,ppl,parts,blds,v:new THREE.Vector3(),T:0,last:t,cam:new THREE.Vector3(),at:new THREE.Vector3(DIOC[0],1.5,DIOC[1])}; }
     const on=dioK>.002; DIO.g.visible=on; const dt=Math.min(.05,Math.max(0,t-DIO.last)); DIO.last=t; if(!on){ DIO.T=0; return; }
     // once the window is open the pieces come up on their own clock, one after another: islands, people, then the buildings in a run
-    DIO.T=dioK>.3?Math.min(4,DIO.T+dt):Math.max(0,DIO.T-dt*3); const pop=d=>{ const k=Math.max(0,Math.min(1,(DIO.T-d)/.5)), c=1.70158, u=k-1; return k<=0?0:1+(c+1)*u*u*u+c*u*u; };
-    for(const q of DIO.parts){ const e=pop(q.d); q.o.visible=e>.001; q.o.scale.setScalar(q.s*Math.max(.001,e)); q.o.position.y=q.y-(1-Math.min(1,e))*2.5; }
-    for(const q of DIO.ppl){ const e=pop(q.d); q.pg.visible=e>.001; q.pg.scale.setScalar(.72*Math.max(.001,e)); q.pg.position.y=Math.sin(t*2+q.ph)*.18; q.pg.rotation.z=Math.sin(t*1.6+q.ph)*.06; q.a1.rotation.z=-.5+Math.sin(t*7+q.ph)*.5; q.a2.rotation.z=.5-Math.sin(t*7+q.ph+1)*.5; }
-    const off=48*Math.max(1,1.35/camera.aspect); DIO.cam.set(DIOC[0]+off*.75,off*1.05,DIOC[1]+off*.75);
+    DIO.T=dioK>.3?Math.min(9,DIO.T+dt):Math.max(0,DIO.T-dt*3); const pop=d=>{ const k=Math.max(0,Math.min(1,(DIO.T-d)/.5)), c=1.70158, u=k-1; return k<=0?0:1+(c+1)*u*u*u+c*u*u; };
+    const solo=dioMode===2;
+    for(const q of DIO.parts){ if(solo&&q.left){ q.o.visible=false; continue; } const e=pop(solo?Math.max(0,q.d-.3):q.d); q.o.visible=e>.001; q.o.scale.setScalar(q.s*Math.max(.001,e)); q.o.position.y=q.y-(1-Math.min(1,e))*2.5; }
+    for(const q of DIO.ppl){ const e=solo?0:pop(q.d); q.pg.visible=e>.001; q.pg.scale.setScalar(.72*Math.max(.001,e)); q.pg.position.y=Math.sin(t*2+q.ph)*.18; q.pg.rotation.z=Math.sin(t*1.6+q.ph)*.06; q.a1.rotation.z=-.5+Math.sin(t*7+q.ph)*.5; q.a2.rotation.z=.5-Math.sin(t*7+q.ph+1)*.5; }
+    const C=solo?DIOW:DIOC, off=(solo?33:48)*Math.max(1,(solo?1.05:1.35)/camera.aspect); DIO.cam.set(C[0]+off*.75,off*1.05,C[1]+off*.75); DIO.at.set(C[0],solo?3:1.5,C[1]);
+    // winter-only view: a red report marker goes up over one building after another
+    { const wt=$("#wTitle"); if(wt) wt.classList.toggle("on",solo&&DIO.T>5.4); }
+    { const lay=$("#wAlerts"); if(lay){ if(lay.children.length!==DIO.blds.length){ lay.innerHTML=DIO.blds.map(()=>`<div class="walert"><span><i></i>신고</span></div>`).join(""); }
+        const ord=[2,7,0,9,4,11,5,1,8,3,10,6]; DIO.blds.forEach((b,i)=>{ const el=lay.children[i], on=solo&&DIO.T>1.5+ord.indexOf(i)*.3; el.classList.toggle("on",on); if(!on) return;
+          b.o.getWorldPosition(DIO.v); DIO.v.y+=b.h+1.2; DIO.v.project(camera); el.style.transform="translate("+((DIO.v.x*.5+.5)*innerWidth).toFixed(1)+"px,"+((-DIO.v.y*.5+.5)*innerHeight).toFixed(1)+"px)"; }); } }
   }catch(err){ dioOff=true; dioK=0; console.warn(err); } }
 // The little figure beside the pinned journal subject: the same anonymous person-in-a-tube model as in the water, drawn by a small renderer of its own.
 let FIG=null, figOff=false;
