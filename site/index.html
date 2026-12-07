@@ -158,7 +158,7 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 .dots b.k1{background:#f2c14e} .dots b.k2{background:#5bc8ff} .dots b.k3{background:#8be07a} .dots b.k4{background:#c9a6ff} .dots b.unk{background:#55527c}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#d9d6ff} .lg span{display:inline-flex;align-items:center;gap:6px} .lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .lg i.k1{background:#f2c14e} .lg i.k2{background:#5bc8ff} .lg i.k3{background:#8be07a} .lg i.k4{background:#c9a6ff} .lg i.unk{background:#55527c}
-.step p.say .bad{color:#ff6a5e}
+.step p.say .bad{color:#ff6a5e} .say .gold{color:var(--gold)}
 @keyframes flip{from{transform:translateY(.5em) rotateX(80deg);opacity:0}to{transform:none;opacity:1}}
 .step .sw{padding-top:clamp(40px,9vh,90px)}
 #jCue{z-index:8;transition:opacity .25s}
@@ -849,7 +849,7 @@ const lampL=[0,1,2].map(()=>{ const L=new THREE.PointLight(0xffb060,0,17,1.4); L
 function lampLights(dt){ if(!tick.lampC) tick.lampC=lamps.map(g=>{ g.updateWorldMatrix(true,false); const v=new THREE.Vector3().setFromMatrixPosition(g.matrixWorld); return {g,x:v.x,z:v.z}; });
   if((lampTick++%5)===0){ const near=[]; for(const c of tick.lampC){ if(c.g.parent&&c.g.parent.visible===false) continue; const d=Math.hypot(c.x-me.x,c.z-me.z); if(d<26) near.push([d,c]); } near.sort((a,b)=>a[0]-b[0]); lampL.forEach((L,i)=>{ L.userData.tg=near[i]?near[i][1]:null; }); }
   for(const L of lampL){ const c=L.userData.tg; if(c&&(L.userData.cur!==c)){ if(L.intensity<.06){ L.userData.cur=c; L.position.set(c.x,3.3,c.z); } else { L.intensity=Math.max(0,L.intensity-dt*5); continue; } } const want=c?1.25+nightK*.5:0; L.intensity+=(want-L.intensity)*Math.min(1,dt*5); } }
-const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],["겨울 익수자","의"],["겨울 익수자","에게"],null,null];
+const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],null,null,null];
 let steerVis=0, steerIn=0, spin=0, wet=0, jOut={aug:false,moved:false,done:false};
 // a tall red beam over the scene of the accident, so the destination reads from far away
 const beacon=new THREE.Group(); { const BW=8.4, BD=4.6, red=0xff4a3e, mk=(w,h,d,op)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:red,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
@@ -929,14 +929,12 @@ function journal(m){
       step(`<div class="lab rv">왜 빠졌는지 모릅니다</div><div class="hero bad rv" style="--i:1">${num(74,"%")}</div><p class="rv" style="--i:2">겨울 사고 19건 가운데 14건은 원인을 모르거나 <b>‘실종 사고’</b>입니다.</p>${cd([[3,"k1"],[1,"k2"],[1,"k3"],[14,"unk"]],[["k1","배 전복 3"],["k2","어패류 채취 1"],["k3","급류 1"],["unk","모름 14"]])}`),
       // nobody saw
       step(`<div class="lab rv">본 사람이 없었습니다</div><p class="say rv" style="--i:1">원인을 모른다는 것은,<br>사고의 시작 지점이 아무도 알 수 없는 곳이라는 것입니다.</p><p class="rv" style="--i:2">여름 구조 기록과 비교해 보았을 때, 겨울 구조 기록 중에는 수색을 시작한 위치가 <b>‘휴대전화 기지국 값’</b>으로 적힌 것도 있습니다.</p>`),
-      // so they are not found
-      step(`<div class="hero bad rv">${num(42,"%")}</div><div class="lab rv" style="--i:1">를 끝내 찾지 못합니다</div><p class="rv" style="--i:2">겨울 사고 19건 중 8건. 여름은 84건 중 15건, 18%입니다.</p>${b2("겨울",42,"여름",18,42,"%")}`),
-      // cold water leaves no time
-      step(`<div class="lab rv">남은 시간은</div><div class="hero bad rv" style="--i:1">${num(1.5,"시간",1)}</div><p class="rv" style="--i:2">수온 0~5℃의 물에서 절반이 버티는 시간입니다. 20~25℃에서는 24.5시간입니다. 늦게 알면, 구조는 수색이 됩니다.</p>${b2("0~5℃",1.5,"20~25℃",24.5,24.5,"시간")}<p class="src rv" style="--i:4">해양수색구조 의사결정지원을 위한 익수자 생존시간 고찰, 한국항해항만학회지 2023</p>`),
-      // efforts
-      step(`<div class="lab rv">노력은 있었습니다</div><div class="hero rv" style="--i:1">${num(1999,"년")}</div><p class="rv" style="--i:2">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다. 2022년이 37기였습니다.</p><p class="src rv" style="--i:3">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
-      // and it is not only the river
-      step(`<div class="lab rv">그렇다면</div><p class="say rv" style="--i:1">겨울 익수사고가<br>어디에서 일어나길래<br>이런 일이 생길까?</p><p class="rv" style="--i:2">응급실에 실려 온 익수 환자 가운데 70세 이상은 29.3%입니다. 이들의 사고는 겨울(42.6%)에 가장 많았고, 68.9%가 목욕탕 같은 폐쇄된 시설에서 벌어졌습니다.</p><p class="src rv" style="--i:3">자료 · 질병관리청 응급실손상환자심층조사(2021~2025, 2026.7.24 발표), 소방청 구조활동현황(2025), 소방청 수난사고 실종자 24시간 이내 미발견 구조 현황(2012~2023.6, 투신 분류 제외), 한국항해항만학회지(2023), 소방청 보도자료(2022)</p>`)
+      // was nothing done? — it was
+      step(`<div class="lab rv">그렇다면 노력을 하지 않았을까요?</div><p class="say rv" style="--i:1">아닙니다.</p><div class="hero rv" style="--i:2">${num(1999,"년")}</div><p class="rv" style="--i:3">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다. 2022년이 37기였습니다.</p><p class="src rv" style="--i:4">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
+      // why it has not changed
+      step(`<div class="lab rv">그런데 왜 바뀌지 않을까요?</div><p class="say rv" style="--i:1">겨울 익수는 여름과 달리,<br><span class="bad">알아차리기 어려운 곳</span>에서<br>벌어지기 때문입니다.</p><p class="rv" style="--i:2">동계 훈련은 강과 바다를 향해 있습니다. 그런데 응급실에 실려 온 70세 이상 익수 환자는 겨울(42.6%)에 가장 많았고, <b>68.9%</b>가 목욕탕 같은 시설에서 사고를 당했습니다. 물놀이와 달리 혼자 있는, 개인적인 공간입니다.</p><p class="src rv" style="--i:3">질병관리청 응급실손상환자심층조사 2021~2025, 2026.7.24 발표</p>`),
+      // what should be added
+      step(`<div class="lab rv">그래서</div><p class="say rv" style="--i:1">기존 동계 훈련에 더해,<br><span class="gold">대중목욕탕의 신고 체계</span>를<br>확실히 해야 합니다.</p><p class="rv" style="--i:2">경기도 안성의 한 공공목욕탕은 곳곳에 SOS 호출 버튼을 달고, 사고 예방을 맡는 인력을 상주시켰습니다. 빨리 알아차리면, 구할 수 있습니다.</p><p class="src rv" style="--i:3">자료 · 소방청 구조활동현황(2025), 소방청 수난사고 실종자 24시간 이내 미발견 구조 현황(2012~2023.6, 투신 분류 제외), 소방청 보도자료(2022), 질병관리청 응급실손상환자심층조사(2026), 경기도 ‘세상에서 가장 안전한 목욕탕’ 가이드라인(2025)</p>`)
     ); }
   S.innerHTML=`<div class="leadin"></div>`+steps.join("")+(aug?`<div class="leadout"></div>`:"");
   jOut={aug,moved:false,done:false};
