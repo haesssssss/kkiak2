@@ -115,6 +115,8 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-12px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 #journal{--k:0;position:fixed;inset:0;z-index:7;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(rgba(10,8,56,calc(var(--k)*.72)),rgba(6,5,28,calc(var(--k)*.88)) 70%);backdrop-filter:blur(calc(var(--k)*11px));-webkit-backdrop-filter:blur(calc(var(--k)*11px));transition:opacity .45s;word-break:keep-all}
 .leadin{height:88dvh}
+.srcs{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:clamp(14px,2.2vw,17px);line-height:1.5;font-weight:500;color:#dcd8ff} .srcs li{padding-left:16px;position:relative} .srcs li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.srcp{display:flex;align-items:center;gap:14px;margin-top:8px} .srcp img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#fff;flex:none} .srcp b{display:block;font-size:clamp(16px,2.6vw,20px);font-weight:800;color:#fff} .srcp span{display:block;font-size:14px;font-weight:500;color:#b9b4ee;margin-top:2px}
 /* the window section: the sheet thins, the 3D islands show through, and short cards scroll over them */
 .step.win{display:block;min-height:0;padding:0;position:relative;--w:0}
 .wsticky{position:sticky;top:0;height:100vh;height:100dvh;margin-bottom:-100vh;margin-bottom:-100dvh;opacity:var(--w);pointer-events:none}
@@ -860,7 +862,7 @@ const lampL=[0,1,2].map(()=>{ const L=new THREE.PointLight(0xffb060,0,17,1.4); L
 function lampLights(dt){ if(!tick.lampC) tick.lampC=lamps.map(g=>{ g.updateWorldMatrix(true,false); const v=new THREE.Vector3().setFromMatrixPosition(g.matrixWorld); return {g,x:v.x,z:v.z}; });
   if((lampTick++%5)===0){ const near=[]; for(const c of tick.lampC){ if(c.g.parent&&c.g.parent.visible===false) continue; const d=Math.hypot(c.x-me.x,c.z-me.z); if(d<26) near.push([d,c]); } near.sort((a,b)=>a[0]-b[0]); lampL.forEach((L,i)=>{ L.userData.tg=near[i]?near[i][1]:null; }); }
   for(const L of lampL){ const c=L.userData.tg; if(c&&(L.userData.cur!==c)){ if(L.intensity<.06){ L.userData.cur=c; L.position.set(c.x,3.3,c.z); } else { L.intensity=Math.max(0,L.intensity-dt*5); continue; } } const want=c?1.25+nightK*.5:0; L.intensity+=(want-L.intensity)*Math.min(1,dt*5); } }
-const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],null,null,null,null];
+const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],null,null,null,null,null];
 let steerVis=0, steerIn=0, spin=0, wet=0, jOut={aug:false,moved:false,done:false};
 // a tall red beam over the scene of the accident, so the destination reads from far away
 const beacon=new THREE.Group(); { const BW=8.4, BD=4.6, red=0xff4a3e, mk=(w,h,d,op)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:red,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
@@ -944,11 +946,19 @@ function journal(m){
         <div class="wcard rv"><p>겨울에는 익수자를 찾기가 더 어렵습니다. 왜일까요?</p></div>
         <div class="wcard rv"><p><b>대중목욕탕처럼 건물 안, 혼자 있는 공간</b>에서 벌어지기 때문입니다.</p><p class="src">70세 이상 익수 환자의 68.9%가 목욕탕 등 다중이용시설에서 사고를 당했습니다. 질병관리청 응급실손상환자심층조사 2021~2025</p></div></section>`,
       // was nothing done? — it was
-      step(`<div class="lab rv">그렇다면 노력을 하지 않았을까요?</div><p class="say rv" style="--i:1">아닙니다.</p><div class="hero rv" style="--i:2">${num(1999,"년")}</div><p class="rv" style="--i:3">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다. 2022년이 37기였습니다.</p><p class="src rv" style="--i:4">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
+      step(`<div class="lab rv">그렇다면 노력을 하지 않았을까요?</div><p class="say rv" style="--i:1">아닙니다.</p><div class="hero rv" style="--i:2">${num(1999,"년")}</div><p class="rv" style="--i:3">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다.</p><p class="src rv" style="--i:4">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
       // why it has not changed
       step(`<div class="lab rv">그런데 왜 바뀌지 않을까요?</div><p class="say rv" style="--i:1">겨울 익수는 여름과 달리,<br><span class="bad">알아차리기 어려운 곳</span>에서<br>벌어지기 때문입니다.</p><p class="rv" style="--i:2">동계 훈련은 강과 바다를 향해 있습니다. 그런데 응급실에 실려 온 70세 이상 익수 환자는 겨울(42.6%)에 가장 많았고, <b>68.9%</b>가 목욕탕 같은 시설에서 사고를 당했습니다. 물놀이와 달리 혼자 있는, 개인적인 공간입니다.</p><p class="src rv" style="--i:3">질병관리청 응급실손상환자심층조사 2021~2025, 2026.7.24 발표</p>`),
       // what should be added
-      step(`<div class="lab rv">그래서</div><p class="say rv" style="--i:1">기존 동계 훈련에 더해,<br><span class="gold">대중목욕탕의 신고 체계</span>를<br>확실히 해야 합니다.</p><p class="rv" style="--i:2">경기도 안성의 한 공공목욕탕은 곳곳에 SOS 호출 버튼을 달고, 사고 예방을 맡는 인력을 상주시켰습니다. 빨리 알아차리면, 구할 수 있습니다.</p><p class="src rv" style="--i:3">자료 · 소방청 구조활동현황(2025), 소방청 수난사고 실종자 24시간 이내 미발견 구조 현황(2012~2023.6, 투신 분류 제외), 소방청 보도자료(2022), 질병관리청 응급실손상환자심층조사(2026), 경기도 ‘세상에서 가장 안전한 목욕탕’ 가이드라인(2025)</p>`)
+      step(`<div class="lab rv">그래서</div><p class="say rv" style="--i:1">기존 동계 훈련에 더해,<br><span class="gold">대중목욕탕의 신고 체계</span>를<br>확실히 해야 합니다.</p><p class="rv" style="--i:2">경기도 안성의 한 공공목욕탕은 곳곳에 SOS 호출 버튼을 달고, 사고 예방을 맡는 인력을 상주시켰습니다. 빨리 알아차리면, 구할 수 있습니다.</p>`),
+      // sources
+      step(`<div class="lab rv">출처</div><ul class="srcs rv" style="--i:1">
+        <li>소방청, 구조활동현황 (2025)</li>
+        <li>소방청, 수난사고 실종자 24시간 이내 미발견 구조 현황 (2012~2023.6, 투신 분류 제외)</li>
+        <li>소방청 중앙119구조본부 보도자료, 동계 수난구조 전문훈련 (2022.1.24)</li>
+        <li>질병관리청, 응급실손상환자심층조사 2021~2025 (2026.7.24 발표)</li>
+        <li>경기도, ‘세상에서 가장 안전한 목욕탕’ 가이드라인 (2025)</li>
+      </ul><div class="srcp rv" style="--i:2"><img src="src_uncle.jpg" alt="소방관삼촌 채널" width="72" height="72" loading="lazy"><div><b>유튜브 ‘소방관삼촌’ 채널</b><span>나경진 소방관</span></div></div>`)
     ); }
   S.innerHTML=`<div class="leadin"></div>`+steps.join("")+(aug?`<div class="leadout"></div>`:"");
   jOut={aug,moved:false,done:false};
