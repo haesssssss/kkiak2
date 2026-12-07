@@ -970,7 +970,7 @@ const REC=[]; let rep=null, goalS=0;
 function repStep(dt){ const T=REC[REC.length-1].t; rep.t+=dt*rep.rate; while(rep.i<REC.length-2&&REC[rep.i+1].t<rep.t) rep.i++;
   const a=REC[rep.i], b=REC[rep.i+1], k=Math.max(0,Math.min(1,(rep.t-a.t)/((b.t-a.t)||1e-3))); let dh=b.h-a.h; dh=Math.atan2(Math.sin(dh),Math.cos(dh));
   me.x=a.x+(b.x-a.x)*k; me.z=a.z+(b.z-a.z)*k; me.h=a.h+dh*k; me.v=a.v+(b.v-a.v)*k; steerIn=a.st;
-  if(rep.t>=T){ rep=null; me.v*=.3; goalS=I2; const now=clock.elapsedTime, n0=Math.max(0,Math.floor((roadB.lim-roadB.s0)/roadB.cl)); roadB.lim=0; roadB.up=false; roadB.t0=now-n0*.085-.85; toast("더 가야 합니다"); } }      // the road goes on rising from where it stopped
+  if(rep.t>=T){ rep=null; me.v*=.3; goalS=I2; const now=clock.elapsedTime, n0=Math.max(0,Math.floor((roadB.lim-roadB.s0)/roadB.cl)); roadB.lim=0; roadB.up=false; roadB.t0=now-n0*.085-.85; toast("도착...?"); } }      // the road goes on rising from where it stopped
 function setPhase(p){ phase=p; tPhase=0;
   if(p===1){ REC.length=0; rep=null; goalS=I1; roadB.lim=0; $("#intro").hidden=true; revT=0; document.body.classList.add("live"); sinkRoad(roadB); riseRoad(roadA,clock.elapsedTime+.5); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=true; tDec.visible=false; } banner("익수사고 발생!","8월"); }
   if(p===2){ chevs.forEach(g=>g.visible=false); banner(null); $("#alert").classList.remove("on"); spawnFleet(HELI[AUG],AUG,I1); toast("구조 시작"); }
