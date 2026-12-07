@@ -1074,7 +1074,7 @@ function dioStep(t){ if($("#journal").hidden) dioK=0; if(dioOff) return;
     DIO.T=dioK>.3?Math.min(4,DIO.T+dt):Math.max(0,DIO.T-dt*3); const pop=d=>{ const k=Math.max(0,Math.min(1,(DIO.T-d)/.5)), c=1.70158, u=k-1; return k<=0?0:1+(c+1)*u*u*u+c*u*u; };
     for(const q of DIO.parts){ const e=pop(q.d); q.o.visible=e>.001; q.o.scale.setScalar(q.s*Math.max(.001,e)); q.o.position.y=q.y-(1-Math.min(1,e))*2.5; }
     for(const q of DIO.ppl){ const e=pop(q.d); q.pg.visible=e>.001; q.pg.scale.setScalar(.72*Math.max(.001,e)); q.pg.position.y=Math.sin(t*2+q.ph)*.18; q.pg.rotation.z=Math.sin(t*1.6+q.ph)*.06; q.a1.rotation.z=-.5+Math.sin(t*7+q.ph)*.5; q.a2.rotation.z=.5-Math.sin(t*7+q.ph+1)*.5; }
-    const off=40*Math.max(1,1.35/camera.aspect); DIO.cam.set(DIOC[0]+off*.75,off*1.05,DIOC[1]+off*.75);
+    const off=48*Math.max(1,1.35/camera.aspect); DIO.cam.set(DIOC[0]+off*.75,off*1.05,DIOC[1]+off*.75);
   }catch(err){ dioOff=true; dioK=0; console.warn(err); } }
 // The little figure beside the pinned journal subject: the same anonymous person-in-a-tube model as in the water, drawn by a small renderer of its own.
 let FIG=null, figOff=false;
