@@ -1136,7 +1136,7 @@ function tick(){
   }
   // rescue popup: live count while a rescue is under way
   { const q=$("#quest"); if(phase===1||phase===2||phase===4||phase===5){ const m=phase<=2?AUG:DECM, going=phase===1||phase===4, all=people.filter(p=>p.m===m), n=all.filter(p=>p.saved).length, fl=all.filter(p=>p.failed).length, tot=all.length;
-      $("#qT").textContent=(m+1)+"월 익수자 구조"; $("#qD").textContent=going?"사고 지점으로 출동 중입니다":"소방헬기가 구조를 시작했습니다"; $("#qN").textContent=n+"/"+tot; $("#qB").style.width=(n/tot*100)+"%"; q.classList.add("on"); q.classList.toggle("done",!going&&n+fl>=tot); }
+      $("#qT").textContent=(m+1)+"월 익수자 구조"; $("#qD").textContent=rep?"여름에 했던 구조 활동과 똑같이 움직이고 있습니다":going?"사고 지점으로 출동 중입니다":"소방헬기가 구조를 시작했습니다"; $("#qN").textContent=n+"/"+tot; $("#qB").style.width=(n/tot*100)+"%"; q.classList.add("on"); q.classList.toggle("done",!going&&n+fl>=tot); }
     else { q.classList.remove("on"); q.classList.remove("warn"); } }
   // HUD
   if(phase>=1){ const m=phase>=4?DECM:AUG;
