@@ -771,8 +771,12 @@ function holeTo(target,ms,then){ const from=holeR, t0=performance.now(); cancelA
   holeAnim=requestAnimationFrame(step); }
 
 /* ---------- input ---------- */
-const key={}; addEventListener("keydown",e=>{ key[e.key.toLowerCase()]=true; if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase())) e.preventDefault(); },{passive:false});
-addEventListener("keyup",e=>{ key[e.key.toLowerCase()]=false; });
+// Keys are read by their physical position (e.code), so driving works with the Korean input mode or Caps Lock on.
+const key={}, KMAP={KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d",ArrowUp:"arrowup",ArrowDown:"arrowdown",ArrowLeft:"arrowleft",ArrowRight:"arrowright",Space:" "}, HAN={"ㅈ":"w","ㅁ":"a","ㄴ":"s","ㅇ":"d"};
+const kname=e=>KMAP[e.code]||HAN[e.key]||(e.key||"").toLowerCase();
+addEventListener("keydown",e=>{ const k=kname(e); key[k]=true; if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) e.preventDefault(); },{passive:false});
+addEventListener("keyup",e=>{ key[kname(e)]=false; });
+addEventListener("blur",()=>{ for(const k in key) key[k]=false; });
 let touch=null; canvas.addEventListener("pointerdown",e=>{ touch={x:e.clientX}; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener("pointermove",e=>{ if(touch) touch.x=e.clientX; }); const tu=()=>touch=null; canvas.addEventListener("pointerup",tu); canvas.addEventListener("pointercancel",tu);
 
@@ -1011,9 +1015,9 @@ let ledeOpen=true;
   const scrub=()=>{ if(!ledeOpen) return; const out=L.querySelector(".lout"), k=Math.max(0,Math.min(1,(L.scrollTop-(out.offsetTop-L.clientHeight))/(out.offsetHeight*.85))); const o=1-k*k; L.style.setProperty("--o",o); C.style.setProperty("--o",Math.max(0,1-k*4)); if(k>=.985) close(); };
   L.addEventListener("scroll",scrub,{passive:true});
   C.addEventListener("click",()=>{ const t0=performance.now(), a=L.scrollTop, b=L.scrollHeight-L.clientHeight, go=n=>{ if(!ledeOpen) return; const u=Math.min(1,(n-t0)/1100), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; L.scrollTop=a+(b-a)*e; scrub(); if(u<1) requestAnimationFrame(go); else close(); }; requestAnimationFrame(go); });
-  addEventListener("keydown",e=>{ if(ledeOpen&&(e.key==="Enter"||e.key===" "||e.key==="ArrowDown"||e.key==="PageDown")) C.click(); }); }
+  addEventListener("keydown",e=>{ if(ledeOpen&&(e.code==="Enter"||e.code==="NumpadEnter"||e.code==="Space"||e.code==="ArrowDown"||e.code==="PageDown")) C.click(); }); }
 function begin(){ if(running||!ready||phase!==0) return; running=true; $("#howto").hidden=true; }
-addEventListener("keydown",e=>{ if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(e.key.toLowerCase())) begin(); });
+addEventListener("keydown",e=>{ if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(kname(e))) begin(); });
 addEventListener("pointerdown",begin);
 $("#redo").onclick=restart;
 { let jq=false; $("#journal").addEventListener("scroll",()=>{ if(jq) return; jq=true; requestAnimationFrame(()=>{ jq=false; jScrub(); }); },{passive:true}); addEventListener("resize",jScrub); }
