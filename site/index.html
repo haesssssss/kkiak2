@@ -115,6 +115,10 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-12px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 #journal{--k:0;position:fixed;inset:0;z-index:7;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(rgba(10,8,56,calc(var(--k)*.72)),rgba(6,5,28,calc(var(--k)*.88)) 70%);backdrop-filter:blur(calc(var(--k)*11px));-webkit-backdrop-filter:blur(calc(var(--k)*11px));transition:opacity .45s;word-break:keep-all}
 .leadin{height:88dvh}
+#ambRun{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.amb{position:absolute;left:0;width:clamp(120px,17vw,220px);transform:translate(-130%,-50%) scale(var(--s,1));animation:ambGo 1.8s cubic-bezier(.3,.1,.5,1) both;will-change:transform;filter:drop-shadow(0 6px 14px #0008)}
+.amb svg{display:block;width:100%;height:auto} .amb .ab{animation:ambBob .28s ease-in-out infinite alternate} .amb .sr{fill:#ff3b30;animation:ambSiren .24s steps(1) infinite}
+@keyframes ambGo{from{transform:translate(-130%,-50%) scale(var(--s,1))}to{transform:translate(calc(100vw + 30%),-50%) scale(var(--s,1))}} @keyframes ambBob{to{transform:translateY(-2px)}} @keyframes ambSiren{50%{fill:#3fa0ff}}
 .itvs{display:flex;align-items:center;gap:10px} .itvs img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 2px var(--gold)} .itvs b{display:block;font-size:14px;font-weight:800;color:#fff;line-height:1.2} .itvs span{display:block;font-size:11px;font-weight:500;color:#b9b4ee}
 /* interview block: who is speaking on the left, what was said in a bubble on the right */
 .itv{display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,3vw,26px);align-items:start;width:100%}
@@ -239,7 +243,7 @@ td .b{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;ma
 <div id="toast"></div>
 <button id="redo" aria-label="처음부터 다시하기" title="다시하기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M3.5 3.5v5h5"/></svg></button>
 <div id="quest"><div class="qb"><i id="qB"></i></div><div class="qh"><div class="qt" id="qT"></div><div class="qn"><span>✓</span> <b id="qN">0/0</b></div></div><div class="qd" id="qD"></div></div>
-<div id="journal" hidden><div id="jS"></div></div><div id="jCue">스크롤하여 계속<i>↓</i></div><div id="jSubj"><canvas id="jFig"></canvas><span id="jSubjM"></span><em id="jSubjP"></em></div>
+<div id="journal" hidden><div id="jS"></div></div><div id="ambRun"></div><div id="jCue">스크롤하여 계속<i>↓</i></div><div id="jSubj"><canvas id="jFig"></canvas><span id="jSubjM"></span><em id="jSubjP"></em></div>
 
 <div id="lede"><canvas id="ledeSea"></canvas><div class="lp">
   <div class="lk">정보디자인 | 20241789 김해성</div>
@@ -953,7 +957,7 @@ function journal(m){
         <div class="wcard rv"><p>겨울에는 익수자를 찾기가 더 어렵습니다. 왜일까요?</p></div>
         <div class="wcard rv"><p><b>대중목욕탕처럼 폐쇄적이고 비교적 사람이 적은 공간</b>에서 벌어지기 때문입니다.</p><p class="src">70세 이상 익수 환자의 68.9%가 목욕탕 등 다중이용시설에서 사고를 당했습니다. 질병관리청 응급실손상환자심층조사 2021~2025</p></div></section>`,
       // was nothing done? — it was
-      step(`<div class="lab rv">그렇다면 노력을 하지 않았을까요?</div><p class="say rv" style="--i:1">아닙니다.</p><p class="big rv" style="--i:2">소방청은 <span class="gold">1999년</span>부터 지속적으로 노력했습니다.</p><p class="rv" style="--i:3">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다.</p><p class="src rv" style="--i:4">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
+      step(`<div class="lab rv">그렇다면 노력을 하지 않았을까요?</div><p class="say rv" data-fx="amb" style="--i:1">아닙니다.</p><p class="big rv" style="--i:2">소방청은 <span class="gold">1999년</span>부터 지속적으로 노력했습니다.</p><p class="rv" style="--i:3">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다.</p><p class="src rv" style="--i:4">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
       // why it has not changed
       step(`<div class="itvs rv"><img src="src_uncle.jpg" alt="" width="44" height="44"><div><b>나경진 소방관</b><span>유튜브 ‘소방관삼촌’</span></div></div><div class="lab rv" style="--i:1">그런데 왜 바뀌지 않을까요?</div><p class="say rv" style="--i:2">익수사고는 <span class="gold">4분</span> 정도의<br>골든타임 안에 대처해야 합니다.</p><p class="big rv" style="--i:3">하지만 겨울에 발생하는 익수사고는 <span class="bad">발견이 늦어</span> 대처하기 어려운 경우가 많습니다. 특히 70대 이상 노인이 취약합니다.</p><p class="rv" style="--i:4">응급실에 실려 온 70세 이상 익수 환자는 <b>절반(51.4%)</b>이 숨졌습니다.</p><p class="src rv" style="--i:5">나경진 소방관 인터뷰 내용을 정리 · 질병관리청 응급실손상환자심층조사 2021~2025</p>`),
       // what should be added
@@ -986,6 +990,10 @@ function journal(m){
 }
 // everything in the journal is scrubbed by the scroll position: the world blurs as you start scrolling, each block slides up as it
 // crosses the lower part of the screen and thins out again at the top, numbers count with it, bars and dots fill with it.
+// A run of ambulances across the screen, for the moment the journal says the effort was real.
+const AMB_SVG=`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="103" rx="86" ry="5" fill="#0006"/><g class="ab"><rect x="96" y="6" width="14" height="9" rx="2" class="sr"/><rect x="8" y="14" width="124" height="70" rx="5" fill="#f6f4ff"/><path d="M132 34h30q8 0 13 9l12 22q3 5 3 11v8H132z" fill="#f6f4ff"/><path d="M138 40h22q5 0 8 6l9 17h-39z" fill="#1c2a5c"/><rect x="8" y="58" width="182" height="7" fill="#ffd23c"/><rect x="8" y="65" width="182" height="5" fill="#f0502f"/><text x="24" y="46" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-style="italic" font-size="26" fill="#e8432f">119</text><g fill="#1fa55b"><rect x="98" y="26" width="8" height="24"/><rect x="90" y="34" width="24" height="8"/></g><rect x="184" y="72" width="8" height="8" rx="2" fill="#ffe9a8"/><rect x="6" y="80" width="186" height="6" rx="3" fill="#b9b3dc"/></g><g fill="#1b1830"><circle cx="46" cy="88" r="14"/><circle cx="154" cy="88" r="14"/></g><g fill="#cfcbe6"><circle cx="46" cy="88" r="6"/><circle cx="154" cy="88" r="6"/></g></svg>`;
+function ambRun(){ const lay=$("#ambRun"); if(!lay) return; const rows=[[16,1.0,0],[34,.78,.22],[52,1.15,.1],[68,.9,.38],[84,1.05,.5]];
+  rows.forEach(([top,sc,dl])=>{ const d=document.createElement("div"); d.className="amb"; d.innerHTML=AMB_SVG; d.style.top=top+"%"; d.style.setProperty("--s",sc); d.style.animationDuration=(1.5+Math.random()*.5)/Math.sqrt(sc)+"s"; d.style.animationDelay=dl+"s"; d.addEventListener("animationend",()=>d.remove()); lay.append(d); }); }
 function jScrub(){ const j=$("#journal"); if(j.hidden) return; const vh=j.clientHeight||innerHeight, cl=(v)=>Math.max(0,Math.min(1,v)), ez=v=>v*v*(3-2*v);
   // the 8월 journal ends by scrolling out of it: the sheet thins away over its last screen and you are back at the station
   let out=0; if(jOut.aug&&!jOut.done){ out=cl((j.scrollTop+vh-(j.scrollHeight-vh*.8))/(vh*.72));
@@ -1000,6 +1008,7 @@ function jScrub(){ const j=$("#journal"); if(j.hidden) return; const vh=j.client
     // numbers, bars and dots play on their own clock once their block is in view, and rewind when it has left the screen
     const seen=pin>.45&&pout>.3, gone=pin<=.001||pout<=.001;
     e.querySelectorAll(".cnt").forEach(c=>{ if(seen&&!c._on){ c._on=true; delete c.dataset.done; countUp(c); } else if(gone&&c._on){ c._on=false; c._tok=(c._tok||0)+1; c.textContent="0"; } });
+    if(e.dataset.fx==="amb"){ if(seen&&!e._fx){ e._fx=true; ambRun(); } else if(gone) e._fx=false; }
     if(e.classList.contains("bars")||e.classList.contains("dots")){ if(seen) e.classList.add("go"); else if(gone) e.classList.remove("go"); } }); }
 function closeJournal(then){ $("#jSubj").classList.remove("on"); const j=$("#journal"); j.style.opacity=0; setTimeout(()=>{ j.hidden=true; j.style.opacity=1; j.style.setProperty("--k",0); const d=$("#jDoc"); if(d) $("#docHold").append(d); if(then) then(); },500); }
 // The summer drive is recorded and played back in winter: the car goes the same way by itself, reaches the summer rescue spot, and only then is handed back — the call is further on.
