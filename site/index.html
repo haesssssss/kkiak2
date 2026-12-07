@@ -138,6 +138,7 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 #wTitle{position:absolute;left:0;right:0;top:50%;margin:0;text-align:center;font-family:"Drift",var(--display);font-weight:400;font-size:clamp(30px,8.6vw,120px);line-height:1.05;white-space:nowrap;color:#fff;text-shadow:0 4px 0 #1a0d3c,0 10px 40px #000c;opacity:0;transform:translateY(calc(-50% + 70px));transition:opacity .6s,transform .9s cubic-bezier(.2,.9,.2,1)} #wTitle.on{opacity:1;transform:translateY(-50%)}
 #wAlerts{position:absolute;inset:0;overflow:hidden} .walert{position:absolute;left:0;top:0;width:0;height:0}
 .walert span{position:absolute;left:0;top:0;transform:translate(-50%,-40%) scale(.2);opacity:0;display:flex;align-items:center;gap:6px;white-space:nowrap;padding:7px 13px 7px 10px;border-radius:999px;background:#ff3b30;color:#fff;font-family:var(--display);font-weight:800;font-size:clamp(13px,1.7vw,17px);box-shadow:0 6px 18px #ff3b3088,0 0 0 2px #fff inset;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .25s}
+@media (max-width:600px){.walert span{font-size:11px;padding:4px 9px 4px 7px;gap:4px} .walert i{width:7px;height:7px}}
 .walert.on span{transform:translate(-50%,-100%) scale(1);opacity:1}
 .walert span::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#ff3b30}
 .walert i{width:9px;height:9px;border-radius:50%;background:#fff;animation:walPing 1s ease-out infinite} @keyframes walPing{0%{box-shadow:0 0 0 0 #ffffffcc}100%{box-shadow:0 0 0 12px #fff0}}
@@ -1106,11 +1107,11 @@ function dioStep(t){ if($("#journal").hidden) dioK=0; if(dioOff) return;
     const solo=dioMode===2;
     for(const q of DIO.parts){ if(solo&&q.left){ q.o.visible=false; continue; } const e=pop(solo?Math.max(0,q.d-.3):q.d); q.o.visible=e>.001; q.o.scale.setScalar(q.s*Math.max(.001,e)); q.o.position.y=q.y-(1-Math.min(1,e))*2.5; }
     for(const q of DIO.ppl){ const e=solo?0:pop(q.d); q.pg.visible=e>.001; q.pg.scale.setScalar(.72*Math.max(.001,e)); q.pg.position.y=Math.sin(t*2+q.ph)*.18; q.pg.rotation.z=Math.sin(t*1.6+q.ph)*.06; q.a1.rotation.z=-.5+Math.sin(t*7+q.ph)*.5; q.a2.rotation.z=.5-Math.sin(t*7+q.ph+1)*.5; }
-    const C=solo?DIOW:DIOC, off=(solo?33:48)*Math.max(1,(solo?1.05:1.35)/camera.aspect); DIO.cam.set(C[0]+off*.75,off*1.05,C[1]+off*.75); DIO.at.set(C[0],solo?3:1.5,C[1]);
+    const C=solo?DIOW:DIOC, off=(solo?33:48)*Math.max(1,(solo?.8:1.35)/camera.aspect); DIO.cam.set(C[0]+off*.75,off*1.05,C[1]+off*.75); DIO.at.set(C[0],solo?3:1.5,C[1]);
     // winter-only view: a red report marker goes up over one building after another
     { const wt=$("#wTitle"); if(wt) wt.classList.toggle("on",solo&&DIO.T>3.4); }
     { const lay=$("#wAlerts"); if(lay){ if(lay.children.length!==DIO.blds.length){ lay.innerHTML=DIO.blds.map(()=>`<div class="walert"><span><i></i>신고</span></div>`).join(""); }
-        const ord=[2,7,0,9,4,11,5,1,8,3,10,6]; DIO.blds.forEach((b,i)=>{ const el=lay.children[i], on=solo&&DIO.T>1.5+ord.indexOf(i)*.3; el.classList.toggle("on",on); if(!on) return;
+        const ord=[2,7,0,9,4,11,5,1,8,3,10,6]; DIO.blds.forEach((b,i)=>{ const el=lay.children[i], narrow=innerWidth<600, on=solo&&!(narrow&&i%2)&&DIO.T>1.5+ord.indexOf(i)*(narrow?.45:.3); el.classList.toggle("on",on); if(!on) return;
           b.o.getWorldPosition(DIO.v); DIO.v.y+=b.h+1.2; DIO.v.project(camera); el.style.transform="translate("+((DIO.v.x*.5+.5)*innerWidth).toFixed(1)+"px,"+((-DIO.v.y*.5+.5)*innerHeight).toFixed(1)+"px)"; }); } }
   }catch(err){ dioOff=true; dioK=0; console.warn(err); } }
 // The little figure beside the pinned journal subject: the same anonymous person-in-a-tube model as in the water, drawn by a small renderer of its own.
