@@ -115,6 +115,15 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-12px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 #journal{--k:0;position:fixed;inset:0;z-index:7;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(rgba(10,8,56,calc(var(--k)*.72)),rgba(6,5,28,calc(var(--k)*.88)) 70%);backdrop-filter:blur(calc(var(--k)*11px));-webkit-backdrop-filter:blur(calc(var(--k)*11px));transition:opacity .45s;word-break:keep-all}
 .leadin{height:88dvh}
+/* the window section: the sheet thins, the 3D islands show through, and short cards scroll over them */
+.step.win{display:block;min-height:0;padding:0;position:relative;--w:0}
+.wsticky{position:sticky;top:0;height:100vh;height:100dvh;margin-bottom:-100vh;margin-bottom:-100dvh;opacity:var(--w);pointer-events:none}
+.wline{position:absolute;left:50%;top:14%;bottom:10%;width:2px;background:linear-gradient(#fff0,#ffffffb0 18%,#ffffffb0 82%,#fff0)}
+.wl,.wr{position:absolute;top:calc(11vh + env(safe-area-inset-top,0px));font-family:var(--display);font-weight:800;font-size:clamp(26px,5.4vw,56px);color:#fff;text-shadow:0 3px 18px #0009}
+.wl{right:calc(50% + 22px);color:var(--gold)} .wr{left:calc(50% + 22px);color:#9fc4ff}
+.wcard{position:relative;width:min(100vw - 36px,600px);margin:0 auto;padding:18px 22px;border-radius:14px;background:#0a0838e0;box-shadow:0 12px 40px #0008}
+.wsticky+.wcard{margin-top:118vh} .wcard+.wcard{margin-top:62vh} .wcard:last-child{margin-bottom:70vh}
+.wcard p{margin:0;font-size:clamp(19px,3.2vw,28px);line-height:1.45;font-weight:700;color:#fff;text-wrap:balance} .wcard p b{color:var(--gold)} .wcard p.src{margin-top:10px;font-size:12px;font-weight:500;color:#b9b4ee;line-height:1.5}
 /* the first step carries two results one under the other: what you just did, then what really happens */
 .step.duo .sw{gap:14px} .step.duo .duo2{margin-top:clamp(22px,5vh,48px)}
 #journal[hidden]{display:none}
@@ -447,9 +456,11 @@ const tileTex=(()=>{ const c=document.createElement("canvas"); c.width=c.height=
 // the user's four buildings: footprint in model units, and which mesh parts / textures make each one
 const BLD={ A:{w:14.1,h:23.9,d:10.9,parts:[["A_0",0],["A_1",1],["A_2",-1]]}, B:{w:25.8,h:15.6,d:12.4,parts:[["B_3",0],["B_4",2]]}, C:{w:17.1,h:34.3,d:10.9,parts:[["C_5",3],["C_6",4]]}, H:{w:17.1,h:20.4,d:13.5,parts:[["H_7",5]]} };
 const bSlots=[], CIRC=[];        // CIRC: [x,z,r] round obstacles in the water
+let mkBld=null;
 function buildBuildings(geo,tex){ const mats={}; const mat=(ti,glass)=>{ const key=ti+(glass?"g":""); if(!mats[key]) mats[key]= ti<0 ? toon(0xd8d4ea) : toon(0xffffff, glass?{map:tex[ti],emissive:0xffc98a,emissiveMap:tex[ti],emissiveIntensity:.22}:{map:tex[ti]}); return mats[key]; };
   for(const sl of bSlots){ const B=BLD[sl.type], g=new THREE.Group(); for(const [name,ti] of B.parts){ if(!geo[name]) continue; const m=new THREE.Mesh(geo[name],mat(ti,ti===0||ti===3)); m.castShadow=true; g.add(m); }
-    g.scale.setScalar(sl.sc); place(g,sl.s,sl.l,sl.y); if(sl.ry) g.rotation.y+=sl.ry; scene.add(g); if(sl.fb){ scene.remove(sl.fb); sl.fb=null; } } }
+    g.scale.setScalar(sl.sc); place(g,sl.s,sl.l,sl.y); if(sl.ry) g.rotation.y+=sl.ry; scene.add(g); if(sl.fb){ scene.remove(sl.fb); sl.fb=null; } }
+  mkBld=(type,sc)=>{ const B=BLD[type], g=new THREE.Group(); for(const [name,ti] of B.parts){ if(!geo[name]) continue; const m=new THREE.Mesh(geo[name],mat(ti,ti===0||ti===3)); m.castShadow=true; g.add(m); } g.scale.setScalar(sc); return g; }; }
 const lotTex=liveTex(768,576,x=>{ const Wd=768,Hd=576; x.fillStyle="#8d8ba8"; x.fillRect(0,0,Wd,Hd);
   for(let i=0;i<900;i++){ x.fillStyle=Math.random()<.5?"rgba(50,48,80,.10)":"rgba(230,228,250,.08)"; x.fillRect(Math.random()*Wd,Math.random()*Hd,2,2); }
   x.strokeStyle="#f6f3ff"; x.lineWidth=7; x.lineCap="butt";
@@ -849,7 +860,7 @@ const lampL=[0,1,2].map(()=>{ const L=new THREE.PointLight(0xffb060,0,17,1.4); L
 function lampLights(dt){ if(!tick.lampC) tick.lampC=lamps.map(g=>{ g.updateWorldMatrix(true,false); const v=new THREE.Vector3().setFromMatrixPosition(g.matrixWorld); return {g,x:v.x,z:v.z}; });
   if((lampTick++%5)===0){ const near=[]; for(const c of tick.lampC){ if(c.g.parent&&c.g.parent.visible===false) continue; const d=Math.hypot(c.x-me.x,c.z-me.z); if(d<26) near.push([d,c]); } near.sort((a,b)=>a[0]-b[0]); lampL.forEach((L,i)=>{ L.userData.tg=near[i]?near[i][1]:null; }); }
   for(const L of lampL){ const c=L.userData.tg; if(c&&(L.userData.cur!==c)){ if(L.intensity<.06){ L.userData.cur=c; L.position.set(c.x,3.3,c.z); } else { L.intensity=Math.max(0,L.intensity-dt*5); continue; } } const want=c?1.25+nightK*.5:0; L.intensity+=(want-L.intensity)*Math.min(1,dt*5); } }
-const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],null,null,null];
+const MORE_SUBJ=[null,["여름 익수자","는"],["겨울 익수자","는"],["겨울 익수자","를"],null,null,null,null];
 let steerVis=0, steerIn=0, spin=0, wet=0, jOut={aug:false,moved:false,done:false};
 // a tall red beam over the scene of the accident, so the destination reads from far away
 const beacon=new THREE.Group(); { const BW=8.4, BD=4.6, red=0xff4a3e, mk=(w,h,d,op)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:red,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
@@ -927,6 +938,11 @@ function journal(m){
       step(`<div class="lab rv">소방청이 왜 빠졌는지 그 이유를 모릅니다</div><div class="hero bad rv" style="--i:1">${num(74,"%")}</div><p class="rv" style="--i:2">겨울 사고 19건 가운데 14건은 원인을 모르거나 <b>‘실종 사고’</b>입니다.</p>${cd([[3,"k1"],[1,"k2"],[1,"k3"],[14,"unk"]],[["k1","배 전복 3"],["k2","어패류 채취 1"],["k3","급류 1"],["unk","모름 14"]])}`),
       // nobody saw
       step(`<div class="lab rv">본 사람이 없었습니다</div><p class="say rv" style="--i:1">원인을 모른다는 것은,<br>신고해 줄 사람이 아무도 없었다는 것일까요...?</p>`),
+      // a window back onto the 3D world: summer island and winter island side by side
+      `<section class="step win"><div class="wsticky"><i class="wline"></i><b class="wl">여름</b><b class="wr">겨울</b></div>
+        <div class="wcard rv"><p>여름의 익수사고는 탁 트인 물가에서 벌어집니다. 보는 눈이 많습니다.</p></div>
+        <div class="wcard rv"><p>겨울에는 익수자를 찾기가 더 어렵습니다. 왜일까요?</p></div>
+        <div class="wcard rv"><p><b>대중목욕탕처럼 건물 안, 혼자 있는 공간</b>에서 벌어지기 때문입니다.</p><p class="src">70세 이상 익수 환자의 68.9%가 목욕탕 등 다중이용시설에서 사고를 당했습니다. 질병관리청 응급실손상환자심층조사 2021~2025</p></div></section>`,
       // was nothing done? — it was
       step(`<div class="lab rv">그렇다면 노력을 하지 않았을까요?</div><p class="say rv" style="--i:1">아닙니다.</p><div class="hero rv" style="--i:2">${num(1999,"년")}</div><p class="rv" style="--i:3">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다. 2022년이 37기였습니다.</p><p class="src rv" style="--i:4">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
       // why it has not changed
@@ -952,7 +968,8 @@ function jScrub(){ const j=$("#journal"); if(j.hidden) return; const vh=j.client
   let out=0; if(jOut.aug&&!jOut.done){ out=cl((j.scrollTop+vh-(j.scrollHeight-vh*.8))/(vh*.72));
     if(out>0&&!jOut.moved){ jOut.moved=true; me.x=0; me.z=0; me.h=H0; me.v=0; if(REC.length>2){ me.x=REC[0].x; me.z=REC[0].z; me.h=REC[0].h; } baseY=GY; FX.wet=false; wet=0; fleet.forEach(q=>{ q.state=0; q.c.visible=false; }); people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); sinkRoad(roadA); seasonK=.001; revHold=true; revOn=true; revT=0; popT=-1; revU.uRevR.value=0; grid.visible=ring.visible=true; setArc(1); scene.background.copy(DARK); { const off=31, ax=D.x*5, az=D.z*5; camera.position.set(me.x+ax+off*.75,off*1.05,me.z+az+off*.75); } }
     if(out>=.985){ jOut.done=true; $("#jSubj").classList.remove("on"); j.hidden=true; j.style.setProperty("--k",0); running=true; popT=0; hop=4.5; hopV=0; setTimeout(()=>{ if(!revHold) return; revHold=false; revT=0; if(phase===3) setPhase(4); },700); return; } }
-  const k=Math.min(cl(j.scrollTop/(vh*.75)),1-out); j.style.setProperty("--k",k.toFixed(3));
+  let wk=0; { const wn=j.querySelector(".win"); if(wn){ const r=wn.getBoundingClientRect(); wk=ez(cl((vh*.8-r.top)/(vh*.55)))*ez(cl((r.bottom-vh*.3)/(vh*.5))); wn.style.setProperty("--w",wk.toFixed(3)); dioRise=cl((vh*.75-r.top)/(vh*.95)); } dioK=wk; }
+  const k=Math.min(cl(j.scrollTop/(vh*.75)),1-out)*(1-wk*.96); j.style.setProperty("--k",k.toFixed(3));
   { const sj=$("#jSubj"); let cur="-", bd=1e9; j.querySelectorAll(".step").forEach(s=>{ const r=s.getBoundingClientRect(), d=Math.abs(r.top+r.height/2-vh/2); if(d<bd){ bd=d; cur=s.dataset.subj; } }); if(j.scrollTop<vh*.45||out>.2) cur="-";
     if(sj.dataset.cur!==cur){ sj.dataset.cur=cur; if(cur==="-") sj.classList.remove("on"); else { sj.classList.add("on"); const [pre,pt]=cur.split("|"), p=$("#jSubjP"), mm=$("#jSubjM"); if(mm.textContent!==pre){ mm.classList.remove("flip"); void mm.offsetWidth; mm.textContent=pre; mm.classList.add("flip"); } if(p.textContent!==pt){ p.classList.remove("flip"); void p.offsetWidth; p.textContent=pt; p.classList.add("flip"); } } } } $("#jCue").style.opacity=String(j.scrollTop<vh*.15?1:(out>.3||j.scrollTop+vh>j.scrollHeight-60?0:.55));
   j.querySelectorAll(".rv").forEach(e=>{ const r=e.getBoundingClientRect(), i=+(e.style.getPropertyValue("--i")||0); const pin=ez(cl((vh*1.02-r.top-i*vh*.02)/(vh*.22))), pout=e.closest(".data")?1:ez(cl((r.bottom-vh*.04)/(vh*.22))); const p=Math.min(pin,pout);
@@ -1023,6 +1040,29 @@ $("#redo").onclick=restart;
 { let jq=false; $("#journal").addEventListener("scroll",()=>{ if(jq) return; jq=true; requestAnimationFrame(()=>{ jq=false; jScrub(); }); },{passive:true}); addEventListener("resize",jScrub); }
 
 const clock=new THREE.Clock(); const tmp=new THREE.Vector3();
+// Two islands side by side for the journal: the summer one stands in open water with people floating round it, the winter one is walled in by buildings.
+// They sit on empty water well away from the route and rise out of it when the journal opens a window onto the 3D world.
+let DIO=null, dioOff=false, dioK=0, dioRise=0; const DIOC=W(-190,24);
+function dioStep(t){ if($("#journal").hidden) dioK=0; if(dioOff) return;
+  try{ if(!DIO){ if(dioK<=0||!mkBld) return; const g=new THREE.Group(); place(g,-190,24,0); const ppl=[];
+      const isle=(x,r,col)=>{ const b=new THREE.Mesh(new THREE.CylinderGeometry(r,r+1.4,1.6,18),toon(col)); b.position.set(x,-.25,0); b.receiveShadow=true; g.add(b);
+        const ln=new THREE.Mesh(new THREE.BoxGeometry(13,.05,9.6),[sideMatP,sideMatP,lotMat,sideMatP,sideMatP,sideMatP]); ln.position.set(x,GY+.03,0); ln.receiveShadow=true; g.add(ln); };
+      // summer: a sandy island, open water, people everywhere you look
+      isle(-19,9.2,0xf0e2bc); for(let i=0;i<16;i++){ const a=i/16*6.283+(i%2?.2:0), q=12.5+(i%3)*2.6, pg=new THREE.Group(), rg=new THREE.Mesh(ringGeo,ringMat); rg.rotation.x=Math.PI/2; rg.position.y=.55;
+        const torso=new THREE.Mesh(torsoGeo,skin); torso.position.y=.95; const hd=new THREE.Mesh(headGeo,skin); hd.position.y=1.98; hd.scale.setScalar(.94); const face=new THREE.Group(); face.position.set(0,1.98,0);
+        for(const sx of [-1,1]){ const e=new THREE.Mesh(eyeGeo,eyeMat); e.position.set(sx*.25,.04,.7); e.scale.set(1,1.2,.6); face.add(e); }
+        const arm=sx=>{ const pv=new THREE.Group(); pv.position.set(sx*.46,1.32,0); const am=new THREE.Mesh(armGeo,skin), h=new THREE.Mesh(handGeo,skin); h.position.y=1.0; pv.add(am,h); return pv; }, a1=arm(1), a2=arm(-1);
+        pg.add(rg,torso,hd,face,a1,a2); pg.scale.setScalar(.72); pg.position.set(-19+Math.cos(a)*q*1.1,0,Math.sin(a)*q*.8); pg.rotation.y=a*1.7; g.add(pg); ppl.push({pg,a1,a2,ph:i*1.3}); }
+      // winter: the same lot, hemmed in on every side
+      { const b=new THREE.Mesh(new THREE.CylinderGeometry(17,18.2,1.6,22),toon(0xcfc8ea)); b.position.set(19,-.25,0); b.receiveShadow=true; g.add(b); }
+      isle(19,9.2,0xcfc8ea); const row=[["C",-12.5,-12,.3],["A",-6.5,-13,.33],["H",0,-13.5,.36],["C",6.5,-13,.3],["B",12.5,-12,.28],["A",-15,-4,.3],["H",15,-4,.3],["B",-13,9.5,.24],["A",-5,11.5,.24],["H",3,11.5,.22],["C",11,10,.2],["A",15.5,4,.22]];
+      for(const [ty,x,z,sc] of row){ const bd=mkBld(ty,sc); bd.position.set(19+x,GY,z); g.add(bd); }
+      const l1=new THREE.PointLight(0xffdca8,1.1,46,1.6); l1.position.set(-19,13,6); const l2=new THREE.PointLight(0xa9b8ff,.9,52,1.6); l2.position.set(19,16,8); g.add(l1,l2);
+      scene.add(g); DIO={g,ppl,cam:new THREE.Vector3(),at:new THREE.Vector3(DIOC[0],1.5,DIOC[1])}; }
+    const on=dioK>.002; DIO.g.visible=on; if(!on) return; const e=dioRise*dioRise*(3-2*dioRise); DIO.g.position.y=-(1-e)*15;
+    for(const q of DIO.ppl){ q.pg.position.y=Math.sin(t*2+q.ph)*.18; q.pg.rotation.z=Math.sin(t*1.6+q.ph)*.06; q.a1.rotation.z=-.5+Math.sin(t*7+q.ph)*.5; q.a2.rotation.z=.5-Math.sin(t*7+q.ph+1)*.5; }
+    const off=40*Math.max(1,1.35/camera.aspect); DIO.cam.set(DIOC[0]+off*.75,off*1.05,DIOC[1]+off*.75);
+  }catch(err){ dioOff=true; dioK=0; console.warn(err); } }
 // The little figure beside the pinned journal subject: the same anonymous person-in-a-tube model as in the water, drawn by a small renderer of its own.
 let FIG=null, figOff=false;
 function figStep(t){ if(figOff||$("#journal").hidden) return; const cv=$("#jFig");
@@ -1152,7 +1192,8 @@ function tick(){
   waterU.uTime.value=t;
   // camera: quarter view, looking a little ahead along the route
   const off=31*camZoom, lead=phase>=1?5:0, ax=D.x*lead, az=D.z*lead; tmp.set(me.x+ax+off*.75,off*1.05,me.z+az+off*.75); camera.position.lerp(tmp,Math.min(1,dt*3)); camera.lookAt(me.x+ax,0,me.z+az);
-  figStep(t);
+  figStep(t); dioStep(t);
+  if(dioK>.002&&DIO&&!dioOff){ camera.position.copy(DIO.cam); camera.lookAt(DIO.at); sun.position.set(DIOC[0]+SUN_OFF.x,SUN_OFF.y,DIOC[1]+SUN_OFF.z); sun.target.position.set(DIOC[0],0,DIOC[1]); }
   renderer.render(scene,camera); requestAnimationFrame(tick);
 }
 camera.position.set(23,33,23); resize(); tick();
