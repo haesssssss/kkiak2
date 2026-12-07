@@ -563,7 +563,7 @@ function buildChunk(s0,s1,lampSide){
 function buildRoad(s0,s1,lampEvery){ const n=Math.max(1,Math.round((s1-s0)/15.5)), cl=(s1-s0)/n, chunks=[]; for(let i=0;i<n;i++) chunks.push(buildChunk(s0+i*cl,s0+(i+1)*cl+.02,i%lampEvery===0?(Math.floor(i/lampEvery)%2):null)); return {chunks,t0:-1,up:false,s0,cl}; }
 function riseRoad(rd,now,instant){ rd.t0=now; rd.up=false; if(instant){ rd.t0=-1; rd.up=true; rd.chunks.forEach(c=>{ c.visible=true; c.position.y=.25; }); } else rd.chunks.forEach(c=>{ c.visible=false; c.position.y=-3.4; }); }
 function sinkRoad(rd){ rd.t0=-1; rd.up=false; rd.chunks.forEach(c=>{ c.visible=false; c.position.y=-3.4; }); }
-function stepRoad(rd,now){ if(rd.t0<0) return; let done=true; rd.chunks.forEach((c,i)=>{ const k=Math.max(0,Math.min(1,(now-rd.t0-i*.085)/.85)); if(k<1) done=false; if(k<=0) return; const u=k-1, e=1+2.2*u*u*u+1.2*u*u; c.visible=true; c.position.y=-3.4+3.65*e; }); if(done){ rd.t0=-1; rd.up=true; } }
+function stepRoad(rd,now){ if(rd.t0<0) return; let done=true; rd.chunks.forEach((c,i)=>{ if(rd.lim&&rd.s0+i*rd.cl>rd.lim){ done=false; return; } const k=Math.max(0,Math.min(1,(now-rd.t0-i*.085)/.85)); if(k<1) done=false; if(k<=0) return; const u=k-1, e=1+2.2*u*u*u+1.2*u*u; c.visible=true; c.position.y=-3.4+3.65*e; }); if(done){ rd.t0=-1; rd.up=true; } }
 // chevrons on the ground that pulse toward the road
 const chevTex=(()=>{ const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"); x.strokeStyle="#fff"; x.lineWidth=11; x.lineCap="round"; x.lineJoin="round"; x.beginPath(); x.moveTo(18,10); x.lineTo(44,32); x.lineTo(18,54); x.stroke(); return new THREE.CanvasTexture(c); })();
 const chevs=[]; for(let i=0;i<5;i++){ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:chevTex,color:0xffd766,transparent:true,opacity:0,depthWrite:false,fog:false})); m.rotation.x=-Math.PI/2; const g=new THREE.Group(); g.add(m); g.visible=false; scene.add(g); chevs.push(g); }
@@ -801,7 +801,7 @@ function fxStep(dt){ for(const p of FX.puffs){ if(!p.m.visible) continue; p.t+=d
   for(const r of FX.rings){ if(!r.m.visible) continue; r.t+=dt; const k=r.t/r.life; if(k>=1){ r.m.visible=false; continue; } r.m.scale.setScalar(r.s0+(r.s1-r.s0)*(1-(1-k)*(1-k))); r.m.material.opacity=r.op*(1-k); }
   for(const d of FX.drops){ if(!d.m.visible) continue; d.t+=dt; d.vy-=22*dt; d.m.position.x+=d.vx*dt; d.m.position.y+=d.vy*dt; d.m.position.z+=d.vz*dt; if(d.m.position.y<-.1){ d.m.visible=false; } } }
 /* ---------- letters are loose objects: hit one with the car and it flies, tumbles, bounces, and ends up bobbing in the water ---------- */
-const roadOn=(rd,s)=>rd.up||rd.t0>=0&&(clock.elapsedTime-rd.t0-Math.max(0,Math.floor((s-rd.s0)/rd.cl))*.085)>.7;
+const roadOn=(rd,s)=>rd.up||rd.t0>=0&&!(rd.lim&&s>rd.lim)&&(clock.elapsedTime-rd.t0-Math.max(0,Math.floor((s-rd.s0)/rd.cl))*.085)>.7;
 function floorAt(x,z){ const [s,l]=SL(x,z); if(lobeAt(s,l)) return GY; if(Math.abs(s)<=PLZ.hs+2&&l>=-40&&l<=PLZ.hl+2.5) return GY; if(Math.abs(l)<3.2&&s>0&&(s<I1&&roadOn(roadA,s)||s<I2&&roadOn(roadB,s))) return GY; for(const [c,r] of ISL){ if(Math.hypot(s-c,l)<r) return GY; } return -.25; }
 function knock(L,ix,iz,pow){ if(!L.loose){ L.loose=true; scene.attach(L.m); } const a=Math.random()*6.283, il=Math.hypot(ix,iz)||1, w=Math.min(9,2.5+pow*.5); L.vx=ix*pow*1.2+Math.cos(a)*.8; L.vz=iz*pow*1.2+Math.sin(a)*.8; L.vy=2.2+Math.random()*1.6+pow*.2; L.wx=iz/il*w+(Math.random()-.5)*2; L.wz=-ix/il*w+(Math.random()-.5)*2; L.wy=(Math.random()-.5)*3; L.rest=0; }   // thrown the way it was hit, tumbling over that way, on a low arc
 function lettersStep(dt,t){ const fx=Math.sin(me.h), fz=Math.cos(me.h), dir=Math.sign(me.v)||1, nx=me.x+fx*2.7*dir, nz=me.z+fz*2.7*dir, sp=Math.abs(me.v);
@@ -948,7 +948,7 @@ function journal(m){
 function jScrub(){ const j=$("#journal"); if(j.hidden) return; const vh=j.clientHeight||innerHeight, cl=(v)=>Math.max(0,Math.min(1,v)), ez=v=>v*v*(3-2*v);
   // the 8월 journal ends by scrolling out of it: the sheet thins away over its last screen and you are back at the station
   let out=0; if(jOut.aug&&!jOut.done){ out=cl((j.scrollTop+vh-(j.scrollHeight-vh*.8))/(vh*.72));
-    if(out>0&&!jOut.moved){ jOut.moved=true; me.x=0; me.z=0; me.h=H0; me.v=0; baseY=GY; FX.wet=false; wet=0; fleet.forEach(q=>{ q.state=0; q.c.visible=false; }); people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); sinkRoad(roadA); seasonK=.001; revHold=true; revOn=true; revT=0; popT=-1; revU.uRevR.value=0; grid.visible=ring.visible=true; setArc(1); scene.background.copy(DARK); { const off=31, ax=D.x*5, az=D.z*5; camera.position.set(me.x+ax+off*.75,off*1.05,me.z+az+off*.75); } }
+    if(out>0&&!jOut.moved){ jOut.moved=true; me.x=0; me.z=0; me.h=H0; me.v=0; if(REC.length>2){ me.x=REC[0].x; me.z=REC[0].z; me.h=REC[0].h; } baseY=GY; FX.wet=false; wet=0; fleet.forEach(q=>{ q.state=0; q.c.visible=false; }); people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); sinkRoad(roadA); seasonK=.001; revHold=true; revOn=true; revT=0; popT=-1; revU.uRevR.value=0; grid.visible=ring.visible=true; setArc(1); scene.background.copy(DARK); { const off=31, ax=D.x*5, az=D.z*5; camera.position.set(me.x+ax+off*.75,off*1.05,me.z+az+off*.75); } }
     if(out>=.985){ jOut.done=true; $("#jSubj").classList.remove("on"); j.hidden=true; j.style.setProperty("--k",0); running=true; popT=0; hop=4.5; hopV=0; setTimeout(()=>{ if(!revHold) return; revHold=false; revT=0; if(phase===3) setPhase(4); },6500); return; } }
   const k=Math.min(cl(j.scrollTop/(vh*.75)),1-out); j.style.setProperty("--k",k.toFixed(3));
   { const sj=$("#jSubj"); let cur="-", bd=1e9; j.querySelectorAll(".step").forEach(s=>{ const r=s.getBoundingClientRect(), d=Math.abs(r.top+r.height/2-vh/2); if(d<bd){ bd=d; cur=s.dataset.subj; } }); if(j.scrollTop<vh*.45||out>.2) cur="-";
@@ -960,11 +960,17 @@ function jScrub(){ const j=$("#journal"); if(j.hidden) return; const vh=j.client
     e.querySelectorAll(".cnt").forEach(c=>{ if(seen&&!c._on){ c._on=true; delete c.dataset.done; countUp(c); } else if(gone&&c._on){ c._on=false; c._tok=(c._tok||0)+1; c.textContent="0"; } });
     if(e.classList.contains("bars")||e.classList.contains("dots")){ if(seen) e.classList.add("go"); else if(gone) e.classList.remove("go"); } }); }
 function closeJournal(then){ $("#jSubj").classList.remove("on"); const j=$("#journal"); j.style.opacity=0; setTimeout(()=>{ j.hidden=true; j.style.opacity=1; j.style.setProperty("--k",0); const d=$("#jDoc"); if(d) $("#docHold").append(d); if(then) then(); },500); }
+// The summer drive is recorded and played back in winter: the car goes the same way by itself, reaches the summer rescue spot, and only then is handed back — the call is further on.
+const REC=[]; let rep=null, goalS=0;
+function repStep(dt){ const T=REC[REC.length-1].t; rep.t+=dt*rep.rate; while(rep.i<REC.length-2&&REC[rep.i+1].t<rep.t) rep.i++;
+  const a=REC[rep.i], b=REC[rep.i+1], k=Math.max(0,Math.min(1,(rep.t-a.t)/((b.t-a.t)||1e-3))); let dh=b.h-a.h; dh=Math.atan2(Math.sin(dh),Math.cos(dh));
+  me.x=a.x+(b.x-a.x)*k; me.z=a.z+(b.z-a.z)*k; me.h=a.h+dh*k; me.v=a.v+(b.v-a.v)*k; steerIn=a.st;
+  if(rep.t>=T){ rep=null; me.v*=.3; goalS=I2; const now=clock.elapsedTime, n0=Math.max(0,Math.floor((roadB.lim-roadB.s0)/roadB.cl)); roadB.lim=0; roadB.up=false; roadB.t0=now-n0*.085-.85; toast("더 가야 합니다"); } }      // the road goes on rising from where it stopped
 function setPhase(p){ phase=p; tPhase=0;
-  if(p===1){ $("#intro").hidden=true; revT=0; document.body.classList.add("live"); sinkRoad(roadB); riseRoad(roadA,clock.elapsedTime+.5); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=true; tDec.visible=false; } banner("익수사고 발생!","8월"); }
+  if(p===1){ REC.length=0; rep=null; goalS=I1; roadB.lim=0; $("#intro").hidden=true; revT=0; document.body.classList.add("live"); sinkRoad(roadB); riseRoad(roadA,clock.elapsedTime+.5); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=true; tDec.visible=false; } banner("익수사고 발생!","8월"); }
   if(p===2){ chevs.forEach(g=>g.visible=false); banner(null); $("#alert").classList.remove("on"); spawnFleet(HELI[AUG],AUG,I1); toast("구조 시작"); }
   if(p===3) journal(AUG);
-  if(p===4){ sinkRoad(roadA); riseRoad(roadB,clock.elapsedTime+.9); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=false; tDec.visible=true; } people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); banner("익수사고 발생!","12월"); }
+  if(p===4){ sinkRoad(roadA); goalS=I2; roadB.lim=0; if(REC.length>2){ const T=REC[REC.length-1].t; rep={t:0,i:0,rate:Math.max(1,T/45)}; goalS=I1; roadB.lim=I1+2; } riseRoad(roadB,clock.elapsedTime+(rep?.5:.9)); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=false; tDec.visible=true; } people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); banner("익수사고 발생!","12월"); }
   if(p===5){ chevs.forEach(g=>g.visible=false); banner(null); $("#alert").classList.remove("on"); spawnFleet(HELI[DECM],DECM,I2); toast("구조 시작"); }
   if(p===6) journal(DECM);
 }
@@ -979,7 +985,7 @@ function failOne(){ let best=null, bd=-1; for(const p of people){ if(p.m!==DECM|
 // start over from the very beginning: the empty grid, the circle, the car
 function restart(){ if(!ready) return; const go=()=>{
     lettersReset(); litterReset(); failsA=0; fails=0; people.forEach(p=>{ p.saved=false; p.board=false; p.failed=false; p.sink=0; p.splash=0; p.doomed=false; p.due=0; p.claim=null; p.g.visible=true; p.g.scale.setScalar(.72); p.g.position.y=0; p.g.userData.body.forEach(o=>o.visible=true); p.g.userData.ring.material=ringMat; });
-    me.x=0; me.z=0; me.h=H0; me.v=0; seasonK=0; setSeason(0); fleet.forEach(f=>{ f.state=0; f.c.visible=false; }); sinkRoad(roadA); sinkRoad(roadB); chevs.forEach(g=>g.visible=false); beacon.visible=false;
+    REC.length=0; rep=null; roadB.lim=0; me.x=0; me.z=0; me.h=H0; me.v=0; seasonK=0; setSeason(0); fleet.forEach(f=>{ f.state=0; f.c.visible=false; }); sinkRoad(roadA); sinkRoad(roadB); chevs.forEach(g=>g.visible=false); beacon.visible=false;
     banner(null); $("#alert").classList.remove("on"); $("#quest").classList.remove("on"); $("#arrow").hidden=true; document.body.classList.remove("live");
     phase=0; tPhase=0; moved=0; tick.t0=0; tick.hold=0; running=false; revHold=false; revOn=true; revT=0; popT=0; revU.uRevR.value=0; grid.visible=ring.visible=true; setArc(1); scene.background.copy(DARK); glows.forEach(g=>g.visible=true);
     if(tAug){ tAug.visible=true; tDec.visible=false; } $("#intro").hidden=false; $("#howto").hidden=false; hop=4.5; hopV=0; baseY=GY; FX.wet=false; wet=0; };
@@ -1021,6 +1027,7 @@ function tick(){
     let gas=(key["arrowup"]||key["w"])?1:(key["arrowdown"]||key["s"])?-0.6:0, steer=(key["arrowleft"]||key["a"])?1:(key["arrowright"]||key["d"])?-1:0;
     if(MOBILE){ gas=0; steer=0; const mag=Math.hypot(joy.x,joy.y);
       if(joy.on&&mag>.18){ const wx=D.x*joy.x+Lv.x*joy.y, wz=D.z*joy.x+Lv.z*joy.y; let dh=Math.atan2(wx,wz)-me.h; dh=Math.atan2(Math.sin(dh),Math.cos(dh)); gas=Math.min(1,mag*1.25); steer=Math.max(-1,Math.min(1,dh*2.2)); if(Math.abs(me.v)<5) me.h+=dh*Math.min(1,dt*6); } }   // screen right = along the route, screen down = toward the camera
+    if(rep||phase===3){ gas=0; steer=0; }      // no driving while the winter scene sets itself up or the summer route plays back
     me.v+=gas*70*dt; me.v*=Math.pow(gas?0.12:0.004,dt); if(!gas&&Math.abs(me.v)<.4) me.v=0; me.v=Math.max(-19,Math.min(27,me.v));
     steerIn=steer; if(wet>.5) me.v*=Math.pow(.42,dt);      // water drags
     me.h+=steer*2.6*dt*Math.min(1,Math.abs(me.v)/5)*Math.sign(me.v||1);
@@ -1036,6 +1043,8 @@ function tick(){
       // lamp posts are solid too (only the ones that have surfaced with their stretch of road)
       if(!tick.lampC) tick.lampC=lamps.map(g=>{ g.updateWorldMatrix(true,false); const v=new THREE.Vector3().setFromMatrixPosition(g.matrixWorld); return {g,x:v.x,z:v.z}; });
       for(const c of tick.lampC){ if(c.g.parent&&c.g.parent.visible===false) continue; const dx=me.x-c.x, dz=me.z-c.z, d=Math.hypot(dx,dz), R=.45+CAR_R*.62; if(d<R&&d>1e-3){ me.x=c.x+dx/d*R; me.z=c.z+dz/d*R; const sp=Math.abs(me.v); if(sp>3){ me.v*=-.45; if(hop<=0.001){ wobV+=(dx*Math.cos(me.h)-dz*Math.sin(me.h)>0?1:-1)*Math.min(2.4,sp*.12); pitV+=Math.min(2,sp*.09); } } else me.v*=.3; } } }
+    if(rep) repStep(dt);
+    if(phase===1){ const L=REC[REC.length-1]; if(!L||tPhase-L.t>.04) REC.push({t:tPhase,x:me.x,z:me.z,h:me.h,v:me.v,st:steerIn}); }
     moved+=Math.hypot(me.x-px,me.z-pz);
   }
   const [ms,ml]=SL(me.x,me.z);
@@ -1065,7 +1074,7 @@ function tick(){
       if(k>=1){ revOn=false; revU.uRevR.value=1e6; grid.visible=ring.visible=false; glows.forEach(g=>g.visible=true); setSeason(seasonK); } }
     if(revOn){ const R=revU.uRevR.value; ring.position.set(me.x,GY+.05,me.z); ring.scale.setScalar(Math.max(R,popT>=0?REV0:R)); for(const g of glows){ g.getWorldPosition(tmp2); g.visible=Math.hypot(tmp2.x-me.x,tmp2.z-me.z)<R; } } }
   stepRoad(roadA,t); stepRoad(roadB,t); chevs.forEach((g,i)=>{ if(g.visible) g.children[0].material.opacity=Math.max(0,Math.sin(t*5-i*.9))*.95; });
-  roadChevs(phase===1?roadA:phase===4?roadB:null,phase===1?I1:I2,SL(me.x,me.z)[0],t,t);
+  roadChevs(phase===1?roadA:phase===4?roadB:null,phase===1?I1:goalS,SL(me.x,me.z)[0],t,t);
   // phase logic
   if(phase===0&&running&&tick.t0&&(t-tick.t0>6&&moved>30||t-tick.t0>12)) setPhase(1); if(phase===0&&running&&!tick.t0) tick.t0=t;
   if(phase===1&&Math.abs(ms-I1)<4.6&&Math.abs(ml)<2.9) setPhase(2);        // park inside the marked bay
@@ -1114,7 +1123,7 @@ function tick(){
     $("#hMonth").textContent=(m+1)+"월"; $("#hSub").textContent=`수난 출동 ${DISPATCH[m].toLocaleString()}건`;
     $("#hNum").textContent=Math.round(hours)+"시간"; $("#hNumL").textContent="출동 이후의 경과"; }
   // edge arrow toward the call
-  { const ar=$("#arrow"); if(phase===1||phase===4){ const p=W(phase===1?I1:I2,0); tmp.set(p[0],GY,p[1]).project(camera); const on=Math.abs(tmp.x)>.86||Math.abs(tmp.y)>.86;
+  { const ar=$("#arrow"); if(phase===1||phase===4){ const p=W(phase===1?I1:goalS,0); tmp.set(p[0],GY,p[1]).project(camera); const on=Math.abs(tmp.x)>.86||Math.abs(tmp.y)>.86;
       if(on){ const k=Math.max(Math.abs(tmp.x),Math.abs(tmp.y))/.80, x=tmp.x/k, y=tmp.y/k; ar.style.left=((x*.5+.5)*100)+"%"; ar.style.top=((-y*.5+.5)*100)+"%"; $("#arrowD").style.transform="rotate("+Math.atan2(-tmp.y*innerHeight,tmp.x*innerWidth)+"rad)"; $("#arrowL").textContent="사고 지점까지 "+Math.round(Math.hypot(p[0]-me.x,p[1]-me.z)*2)+"m"; } ar.hidden=!on;
       beacon.visible=true; beacon.position.set(p[0],0,p[1]); beacon.children[0].material.opacity=.14+.1*Math.sin(t*5); } else { ar.hidden=true; beacon.visible=false; } }
   camZoom+=((phase>0?1:.72)-camZoom)*dt*1.3;
