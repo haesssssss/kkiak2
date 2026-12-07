@@ -911,9 +911,7 @@ function journal(m){
       <div class="lab rv duo2" style="--i:4">실제로 익수 사고에서 이만큼 구조됩니다</div><div class="hero ${aug?"":"bad"} rv" style="--i:5">${num(foundPct,"%")}</div><p class="rv" style="--i:6">${m+1}월에 물에서 실종된 사람 중 구조된 비율입니다. <b>${MISS[m]}%</b>를 끝내 찾지 못했습니다.</p><p class="src rv" style="--i:7">소방청 수난사고 실종자 구조 현황 2012~2023</p>`,"duo"),
     step(`<div class="lab rv">발견되기까지 걸린 시간</div><div class="hero ${aug?"":"bad"} rv" style="--i:1">${num(hrs,"시간")}</div><p class="rv" style="--i:2">${aug?"중앙값입니다.":"8월의 "+(FOUND[DECM]/FOUND[AUG]).toFixed(1)+"배입니다."}</p>${bars(FOUND[AUG],Math.round(FOUND[DECM]),FOUND[DECM],"시간",aug?"a":"b")}`),
     // 3 — how many accidents
-    step(`<div class="lab rv">이만큼 생기고</div><div class="hero rv" style="--i:1">${num(DROWN[m],"건")}</div><p class="rv" style="--i:2">익수 사고로 구조대가 출동한 건수입니다. ${aug?"":"8월의 4분의 1입니다."}</p>${bars(DROWN[AUG],DROWN[DECM],DROWN[AUG],"건",aug?"a":"b")}`),
-    // 4 — how much response
-    step(`<div class="lab rv">이만큼 갑니다</div><div class="hero rv" style="--i:1">${num(DISPATCH[m],"건")}</div><p class="rv" style="--i:2">익수를 포함한 전체 수난 출동입니다. 300건의 출동을 하나의 헬기로 대입하여, 총 ${HELI[m]}개의 헬기가 내려왔습니다.</p>${aug?dots(HELI[AUG],HELI[AUG],"amb"):dots(HELI[AUG],HELI[DECM],"amb")}${aug?"":`<p class="big rv" style="--i:4">8월의 헬기 수는 <b>${HELI[AUG]}대</b>였습니다.</p>`}`),
+    step(`<div class="lab rv">이만큼 생기고, 이만큼 갑니다</div><p class="say rv" style="--i:1"><span class="gold">${DROWN[m].toLocaleString("en-US")}건</span> 생기고,<br>구조대는 <span class="gold">${DISPATCH[m].toLocaleString("en-US")}건</span> 갑니다.</p><p class="rv" style="--i:2">앞은 익수 사고로 구조대가 출동한 건수, 뒤는 익수를 포함한 전체 수난 출동입니다. ${aug?"":"익수 사고는 8월의 4분의 1입니다. "}300건의 출동을 하나의 헬기로 대입하여, 총 ${HELI[m]}개의 헬기가 내려왔습니다.</p>${aug?dots(HELI[AUG],HELI[AUG],"amb"):dots(HELI[AUG],HELI[DECM],"amb")}${aug?"":`<p class="big rv" style="--i:4">8월의 헬기 수는 <b>${HELI[AUG]}대</b>였습니다.</p>`}`),
     // 5 — the point
     aug ? step(`<p class="say rv">여름에는 역시 물놀이죠.<br>물놀이를 즐기는 만큼 익수사고도 많이 발생합니다.<br>그치만 소방 인력 역시 그만큼 많이 출동하게 됩니다.</p><p class="say gold rv" style="--i:1">그런데 겨울은 어떨까요...?</p><p class="src rv" style="--i:2">계속 내리면 소방서로 돌아갑니다 ↓</p>`)
         : step(`<p class="say rv">사고와 출동 모두 적은 달이지만,</p><p class="say bad rv" style="--i:1">구조자를 찾는 데는 3.6배가 걸리고<br>과반수 이상을 결국 발견하지 못합니다.</p>`)
@@ -939,7 +937,7 @@ function journal(m){
   S.innerHTML=`<div class="leadin"></div>`+steps.join("")+(aug?`<div class="leadout"></div>`:"");
   jOut={aug,moved:false,done:false};
   // the subject stays pinned at the top-left; only its particle changes from screen to screen, so each screen completes the sentence
-  { const SUBJ=["","가","가","에게",null].map(p=>p==null?null:[(m+1)+"월에 익수자",p]).concat(aug?[]:MORE_SUBJ); S.querySelectorAll(".step").forEach((s,i)=>{ const q=SUBJ[i]; s.dataset.subj=q?q[0]+"|"+q[1]:"-"; }); $("#jSubj").dataset.cur="?"; }
+  { const SUBJ=["","가","가",null].map(p=>p==null?null:[(m+1)+"월에 익수자",p]).concat(aug?[]:MORE_SUBJ); S.querySelectorAll(".step").forEach((s,i)=>{ const q=SUBJ[i]; s.dataset.subj=q?q[0]+"|"+q[1]:"-"; }); $("#jSubj").dataset.cur="?"; }
   S.querySelectorAll(".cnt").forEach(c=>{ c.textContent="0"; });
   const ag=$("#jAgain"); if(ag&&!aug) ag.onclick=restart;
   j.hidden=false; j.scrollTop=0; j.style.opacity=1; running=false; me.v=0; $("#jCue").hidden=false; jScrub();
