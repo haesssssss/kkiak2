@@ -914,7 +914,7 @@ function journal(m){
     step(`<div class="lab rv">이만큼 생기고, 이만큼 갑니다</div><p class="say rv" style="--i:1"><span class="gold">${DROWN[m].toLocaleString("en-US")}건</span> 생기고,<br>구조대는 <span class="gold">${DISPATCH[m].toLocaleString("en-US")}건</span> 갑니다.</p><p class="rv" style="--i:2">300건의 출동을 하나의 헬기로 대입하여, 총 ${HELI[m]}개의 헬기가 내려왔습니다.</p>${aug?dots(HELI[AUG],HELI[AUG],"amb"):dots(HELI[AUG],HELI[DECM],"amb")}${aug?"":`<p class="big rv" style="--i:4">8월의 헬기 수는 <b>${HELI[AUG]}대</b>였습니다.</p>`}`),
     // 5 — the point
     aug ? step(`<p class="say rv">여름에는 역시 물놀이죠.</p><p class="big rv" style="--i:1">물놀이를 즐기는 만큼 익수사고도 많이 발생합니다.<br>그치만 소방 인력 역시 그만큼 많이 출동하게 됩니다.</p><p class="say gold rv" style="--i:2">그런데 겨울은 어떨까요...?</p><p class="src rv" style="--i:3">계속 내리면 소방서로 돌아갑니다 ↓</p>`)
-        : step(`<p class="say rv">사고와 출동 모두 적은 달이지만,</p><p class="say bad rv" style="--i:1">구조자를 찾는 데는 3.6배가 걸리고<br>과반수 이상을 결국 발견하지 못합니다.</p>`)
+        : ""
   ];
   if(!aug){ const cd=(groups,legend)=>`<div class="dots cd rv" style="--i:3">${groups.map(([n,c],gi)=>Array.from({length:n},(_,i)=>`<b class="${c}" style="transition-delay:${200+(gi*6+i)*14}ms"></b>`).join("")).join("")}</div><div class="lg rv" style="--i:4">${legend.map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join("")}</div>`;
     const b2=(la,a,lb,b,max,unit)=>`<div class="bars rv" style="--i:3"><div class="bar hot"><i style="--w:${a/max*100}%"></i><span>${la} · ${a}${unit}</span></div><div class="bar"><i style="--w:${b/max*100}%"></i><span>${lb} · ${b}${unit}</span></div></div>`;
@@ -937,7 +937,7 @@ function journal(m){
   S.innerHTML=`<div class="leadin"></div>`+steps.join("")+(aug?`<div class="leadout"></div>`:"");
   jOut={aug,moved:false,done:false};
   // the subject stays pinned at the top-left; only its particle changes from screen to screen, so each screen completes the sentence
-  { const SUBJ=["","가","가",null].map(p=>p==null?null:[(m+1)+"월에 익수자",p]).concat(aug?[]:MORE_SUBJ); S.querySelectorAll(".step").forEach((s,i)=>{ const q=SUBJ[i]; s.dataset.subj=q?q[0]+"|"+q[1]:"-"; }); $("#jSubj").dataset.cur="?"; }
+  { const SUBJ=(aug?["","가","가",null]:["","가","가"]).map(p=>p==null?null:[(m+1)+"월에 익수자",p]).concat(aug?[]:MORE_SUBJ); S.querySelectorAll(".step").forEach((s,i)=>{ const q=SUBJ[i]; s.dataset.subj=q?q[0]+"|"+q[1]:"-"; }); $("#jSubj").dataset.cur="?"; }
   S.querySelectorAll(".cnt").forEach(c=>{ c.textContent="0"; });
   const ag=$("#jAgain"); if(ag&&!aug) ag.onclick=restart;
   j.hidden=false; j.scrollTop=0; j.style.opacity=1; running=false; me.v=0; $("#jCue").hidden=false; jScrub();
