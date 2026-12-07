@@ -150,6 +150,7 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 #jCue[hidden],#journal[hidden]+#jCue{display:none}
 #jSubj{position:fixed;z-index:8;left:max(22px,calc(50vw - 380px));top:calc(9vh + env(safe-area-inset-top,0px));font-family:var(--display);font-size:clamp(30px,6.4vw,76px);line-height:1;color:#fff;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(-14px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);text-shadow:0 4px 24px #0008}
 #jSubj.on{opacity:1;transform:none}
+#jFig{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;margin:0 .1em 0 -.12em}
 #jSubj em{font-style:normal;color:var(--gold);display:inline-block}
 #jSubj em.flip{animation:flip .45s cubic-bezier(.2,.9,.2,1.2)}
 #jSubj span{display:inline-block} #jSubj span.flip{animation:flip .45s cubic-bezier(.2,.9,.2,1.2)}
@@ -220,7 +221,7 @@ td .b{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;ma
 <div id="toast"></div>
 <button id="redo" aria-label="처음부터 다시하기" title="다시하기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M3.5 3.5v5h5"/></svg></button>
 <div id="quest"><div class="qb"><i id="qB"></i></div><div class="qh"><div class="qt" id="qT"></div><div class="qn"><span>✓</span> <b id="qN">0/0</b></div></div><div class="qd" id="qD"></div></div>
-<div id="journal" hidden><div id="jS"></div></div><div id="jCue">스크롤하여 계속<i>↓</i></div><div id="jSubj"><span id="jSubjM"></span><em id="jSubjP"></em></div>
+<div id="journal" hidden><div id="jS"></div></div><div id="jCue">스크롤하여 계속<i>↓</i></div><div id="jSubj"><canvas id="jFig"></canvas><span id="jSubjM"></span><em id="jSubjP"></em></div>
 
 <div id="lede"><canvas id="ledeSea"></canvas><div class="lp">
   <div class="lk">정보디자인 | 20241789 김해성</div>
@@ -1026,6 +1027,18 @@ $("#redo").onclick=restart;
 { let jq=false; $("#journal").addEventListener("scroll",()=>{ if(jq) return; jq=true; requestAnimationFrame(()=>{ jq=false; jScrub(); }); },{passive:true}); addEventListener("resize",jScrub); }
 
 const clock=new THREE.Clock(); const tmp=new THREE.Vector3();
+// The little figure beside the pinned journal subject: the same anonymous person-in-a-tube model as in the water, drawn by a small renderer of its own.
+let FIG=null, figOff=false;
+function figStep(t){ if(figOff||$("#journal").hidden) return; const cv=$("#jFig");
+  try{ if(!FIG){ const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true}); r.setPixelRatio(Math.min(2,devicePixelRatio||1)); r.outputEncoding=renderer.outputEncoding; r.toneMapping=renderer.toneMapping;
+      const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,60); cam.position.set(0,4.4,9.4); cam.lookAt(0,1.05,0); sc.add(new THREE.HemisphereLight(0xffffff,0x7a6fe0,1.05)); const d=new THREE.DirectionalLight(0xffe6c8,.85); d.position.set(3,6,4); sc.add(d);
+      const g=new THREE.Group(), rg=new THREE.Mesh(ringGeo,ringMat); rg.rotation.x=Math.PI/2; rg.position.y=.55; const torso=new THREE.Mesh(torsoGeo,skin); torso.position.y=.95; const hd=new THREE.Mesh(headGeo,skin); hd.position.y=1.98; hd.scale.setScalar(.94);
+      const face=new THREE.Group(); face.position.set(0,1.98,0); for(const sx of [-1,1]){ const e=new THREE.Mesh(eyeGeo,eyeMat); e.position.set(sx*.25,.04,.7); e.scale.set(1,1.2,.6); face.add(e); }
+      const arm=sx=>{ const pv=new THREE.Group(); pv.position.set(sx*.46,1.32,0); const a=new THREE.Mesh(armGeo,skin), h=new THREE.Mesh(handGeo,skin); h.position.y=1.0; pv.add(a,h); return pv; }, a1=arm(1), a2=arm(-1); g.add(rg,torso,hd,face,a1,a2); sc.add(g); FIG={r,sc,cam,g,a1,a2,w:0}; }
+    const w=cv.clientWidth; if(!w) return; if(w!==FIG.w){ FIG.w=w; FIG.r.setSize(w,w,false); }
+    FIG.g.position.y=Math.sin(t*2)*.14; FIG.g.rotation.y=Math.sin(t*.7)*.45; FIG.g.rotation.z=Math.sin(t*1.6)*.06; FIG.a1.rotation.z=-.5+Math.sin(t*7)*.5; FIG.a2.rotation.z=.5-Math.sin(t*7+1)*.5;
+    const R=revU.uRevR.value; revU.uRevR.value=1e6; FIG.r.render(FIG.sc,FIG.cam); revU.uRevR.value=R;
+  }catch(e){ figOff=true; cv.style.display="none"; console.warn(e); } }
 function tick(){
   const dt=Math.min(.05,clock.getDelta()); const t=clock.elapsedTime; tPhase+=dt;
   steerIn=0;
@@ -1143,6 +1156,7 @@ function tick(){
   waterU.uTime.value=t;
   // camera: quarter view, looking a little ahead along the route
   const off=31*camZoom, lead=phase>=1?5:0, ax=D.x*lead, az=D.z*lead; tmp.set(me.x+ax+off*.75,off*1.05,me.z+az+off*.75); camera.position.lerp(tmp,Math.min(1,dt*3)); camera.lookAt(me.x+ax,0,me.z+az);
+  figStep(t);
   renderer.render(scene,camera); requestAnimationFrame(tick);
 }
 camera.position.set(23,33,23); resize(); tick();
