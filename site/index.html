@@ -969,10 +969,10 @@ function repStep(dt){ const T=REC[REC.length-1].t; rep.t+=dt*rep.rate; while(rep
   me.x=a.x+(b.x-a.x)*k; me.z=a.z+(b.z-a.z)*k; me.h=a.h+dh*k; me.v=a.v+(b.v-a.v)*k; steerIn=a.st;
   if(rep.t>=T){ rep=null; me.v*=.3; goalS=I2; const now=clock.elapsedTime, n0=Math.max(0,Math.floor((roadB.lim-roadB.s0)/roadB.cl)); roadB.lim=0; roadB.up=false; roadB.t0=now-n0*.085-.85; toast("도착...?"); } }      // the road goes on rising from where it stopped
 function setPhase(p){ phase=p; tPhase=0;
-  if(p===1){ REC.length=0; rep=null; goalS=I1; roadB.lim=0; $("#intro").hidden=true; revT=0; document.body.classList.add("live"); sinkRoad(roadB); riseRoad(roadA,clock.elapsedTime+.5); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=true; tDec.visible=false; } banner("익수사고 발생!","8월"); }
+  if(p===1){ REC.length=0; rep=null; goalS=I1; roadB.lim=0; $("#intro").hidden=true; revT=0; document.body.classList.add("live"); sinkRoad(roadB); riseRoad(roadA,clock.elapsedTime+.5); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=true; tDec.visible=false; } banner("익수사고 발생!","8월: "+PEOPLE[AUG]+"명을 구조해야 합니다!"); }
   if(p===2){ chevs.forEach(g=>g.visible=false); banner(null); $("#alert").classList.remove("on"); spawnFleet(HELI[AUG],AUG,I1); toast("구조 시작"); }
   if(p===3) journal(AUG);
-  if(p===4){ sinkRoad(roadA); goalS=I2; roadB.lim=0; if(REC.length>2){ const T=REC[REC.length-1].t; rep={t:0,i:0,rate:Math.max(1,T/45)}; goalS=I1; roadB.lim=I1+2; } riseRoad(roadB,clock.elapsedTime+(rep?.5:.9)); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=false; tDec.visible=true; } people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); banner("익수사고 발생!","12월"); }
+  if(p===4){ sinkRoad(roadA); goalS=I2; roadB.lim=0; if(REC.length>2){ const T=REC[REC.length-1].t; rep={t:0,i:0,rate:Math.max(1,T/45)}; goalS=I1; roadB.lim=I1+2; } riseRoad(roadB,clock.elapsedTime+(rep?.5:.9)); setChevs(PLZ.hs-13); if(tAug){ tAug.visible=false; tDec.visible=true; } people.forEach(q=>{ if(q.m===AUG) q.g.visible=false; }); banner("익수사고 발생!","12월: "+PEOPLE[DECM]+"명을 구조해야 합니다!"); }
   if(p===5){ chevs.forEach(g=>g.visible=false); banner(null); $("#alert").classList.remove("on"); spawnFleet(HELI[DECM],DECM,I2); toast("구조 시작"); }
   if(p===6) journal(DECM);
 }
