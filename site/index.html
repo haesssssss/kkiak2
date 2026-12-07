@@ -169,7 +169,7 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 .dots b.k1{background:#f2c14e} .dots b.k2{background:#5bc8ff} .dots b.k3{background:#8be07a} .dots b.k4{background:#c9a6ff} .dots b.unk{background:#55527c}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#d9d6ff} .lg span{display:inline-flex;align-items:center;gap:6px} .lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .lg i.k1{background:#f2c14e} .lg i.k2{background:#5bc8ff} .lg i.k3{background:#8be07a} .lg i.k4{background:#c9a6ff} .lg i.unk{background:#55527c}
-.step p.say .bad{color:#ff6a5e} .say .gold{color:var(--gold)}
+.step p.say .bad{color:#ff6a5e} .big .bad{color:#ff6a5e} .say .gold{color:var(--gold)}
 @keyframes flip{from{transform:translateY(.5em) rotateX(80deg);opacity:0}to{transform:none;opacity:1}}
 .step .sw{padding-top:clamp(40px,9vh,90px)}
 #jCue{z-index:8;transition:opacity .25s}
@@ -948,7 +948,7 @@ function journal(m){
       // was nothing done? — it was
       step(`<div class="lab rv">그렇다면 노력을 하지 않았을까요?</div><p class="say rv" style="--i:1">아닙니다.</p><div class="hero rv" style="--i:2">${num(1999,"년")}</div><p class="rv" style="--i:3">소방청은 이 해부터 매년 가장 추운 때에 동계 수난구조 전문훈련을 합니다. 영하 20℃, 수온 2℃의 강에서 얼음 밑을 수색합니다.</p><p class="src rv" style="--i:4">소방청 중앙119구조본부 보도자료, 2022.1.24</p>`),
       // why it has not changed
-      step(`<div class="lab rv">그런데 왜 바뀌지 않을까요?</div><p class="say rv" style="--i:1">익수사고는 <span class="gold">골든타임</span>이 전부인데,<br>겨울에는 <span class="bad">발견이 늦기</span> 때문입니다.</p><p class="rv" style="--i:2">나경진 소방관은 익수사고에서 가장 중요한 것은 얼마나 빨리 발견하느냐인데, 겨울 익수사고는 그게 어렵다고 말합니다. 특히 70대 이상 노인이 취약합니다. 응급실에 실려 온 70세 이상 익수 환자는 <b>절반(51.4%)</b>이 숨졌습니다.</p><p class="src rv" style="--i:3">유튜브 ‘소방관삼촌’ 채널 나경진 소방관 인터뷰 · 질병관리청 응급실손상환자심층조사 2021~2025</p>`),
+      step(`<div class="lab rv">그런데 왜 바뀌지 않을까요?</div><p class="say rv" style="--i:1">익수사고는 <span class="gold">4분</span> 정도의<br>골든타임 안에 대처해야 합니다.</p><p class="big rv" style="--i:2">하지만 겨울에 발생하는 익수사고는 <span class="bad">발견이 늦어</span> 대처하기 어려운 경우가 많습니다. 특히 70대 이상 노인이 취약합니다.</p><p class="rv" style="--i:3">응급실에 실려 온 70세 이상 익수 환자는 <b>절반(51.4%)</b>이 숨졌습니다.</p><p class="src rv" style="--i:4">유튜브 ‘소방관삼촌’ 채널 나경진 소방관 인터뷰 · 질병관리청 응급실손상환자심층조사 2021~2025</p>`),
       // what should be added
       step(`<div class="lab rv">그래서</div><p class="say rv" style="--i:1">기존 동계 훈련에 더해,<br><span class="gold">대중목욕탕의 신고 체계</span>를<br>확실히 해야 합니다.</p><p class="rv" style="--i:2">경기도 안성의 한 공공목욕탕은 곳곳에 SOS 호출 버튼을 달고, 사고 예방을 맡는 인력을 상주시켰습니다. 빨리 알아차리면, 구할 수 있습니다.</p>`),
       // sources
