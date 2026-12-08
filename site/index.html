@@ -118,6 +118,7 @@ body.mobile #joy{display:block} body.mobile .keys{display:none}
 #journal{--k:0;position:fixed;inset:0;z-index:7;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(rgba(10,8,56,calc(var(--k)*.72)),rgba(6,5,28,calc(var(--k)*.88)) 70%);backdrop-filter:blur(calc(var(--k)*11px));-webkit-backdrop-filter:blur(calc(var(--k)*11px));transition:opacity .45s;word-break:keep-all}
 .leadin{height:88dvh}
 #ambRun{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#ambCv{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;display:none}
 .amb{position:absolute;left:0;width:clamp(120px,17vw,220px);transform:translate(-130%,-50%) scale(var(--s,1));animation:ambGo 1.8s cubic-bezier(.3,.1,.5,1) both;will-change:transform;filter:drop-shadow(0 6px 14px #0008)}
 .amb svg{display:block;width:100%;height:auto} .amb .ab{animation:ambBob .28s ease-in-out infinite alternate} .amb .sr{fill:#ff3b30;animation:ambSiren .24s steps(1) infinite}
 @keyframes ambGo{from{transform:translate(-130%,-50%) scale(var(--s,1))}to{transform:translate(calc(100vw + 30%),-50%) scale(var(--s,1))}} @keyframes ambBob{to{transform:translateY(-2px)}} @keyframes ambSiren{50%{fill:#3fa0ff}}
@@ -253,7 +254,7 @@ td .b{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;ma
 <div id="toast"></div>
 <button id="redo" aria-label="처음부터 다시하기" title="다시하기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M3.5 3.5v5h5"/></svg></button>
 <div id="quest"><div class="qb"><i id="qB"></i></div><div class="qh"><div class="qt" id="qT"></div><div class="qn"><span>✓</span> <b id="qN">0/0</b></div></div><div class="qd" id="qD"></div></div>
-<div id="journal" hidden><div id="jS"></div></div><div id="ambRun"></div><div id="jCue">스크롤하여 계속<i>↓</i></div><div id="jSubj"><canvas id="jFig"></canvas><span id="jSubjM"></span><em id="jSubjP"></em></div>
+<div id="journal" hidden><div id="jS"></div></div><div id="ambRun"></div><canvas id="ambCv"></canvas><div id="jCue">스크롤하여 계속<i>↓</i></div><div id="jSubj"><canvas id="jFig"></canvas><span id="jSubjM"></span><em id="jSubjP"></em></div>
 
 <div id="lede"><canvas id="ledeSea"></canvas><div class="lp">
   <div class="lk">정보디자인 | 20241789 김해성</div>
@@ -1004,7 +1005,20 @@ function journal(m){
 // crosses the lower part of the screen and thins out again at the top, numbers count with it, bars and dots fill with it.
 // A run of ambulances across the screen, for the moment the journal says the effort was real.
 const AMB_SVG=`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="103" rx="86" ry="5" fill="#0006"/><g class="ab"><rect x="96" y="6" width="14" height="9" rx="2" class="sr"/><rect x="8" y="14" width="124" height="70" rx="5" fill="#f6f4ff"/><path d="M132 34h30q8 0 13 9l12 22q3 5 3 11v8H132z" fill="#f6f4ff"/><path d="M138 40h22q5 0 8 6l9 17h-39z" fill="#1c2a5c"/><rect x="8" y="58" width="182" height="7" fill="#ffd23c"/><rect x="8" y="65" width="182" height="5" fill="#f0502f"/><text x="24" y="46" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-style="italic" font-size="26" fill="#e8432f">119</text><g fill="#1fa55b"><rect x="98" y="26" width="8" height="24"/><rect x="90" y="34" width="24" height="8"/></g><rect x="184" y="72" width="8" height="8" rx="2" fill="#ffe9a8"/><rect x="6" y="80" width="186" height="6" rx="3" fill="#b9b3dc"/></g><g fill="#1b1830"><circle cx="46" cy="88" r="14"/><circle cx="154" cy="88" r="14"/></g><g fill="#cfcbe6"><circle cx="46" cy="88" r="6"/><circle cx="154" cy="88" r="6"/></g></svg>`;
-function ambRun(){ const lay=$("#ambRun"); if(!lay) return; const rows=[[16,1.0,0],[34,.78,.22],[52,1.15,.1],[68,.9,.38],[84,1.05,.5]];
+// The run is drawn in 3D with copies of the real ambulance model on a see-through canvas over the journal; the flat drawing above is only the fallback.
+let AMB3=null, amb3Off=false;
+function ambRun(){ if(!amb3Off){ try{ const cv=$("#ambCv"); if(!AMB3){ const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true}); r.setPixelRatio(Math.min(1.5,devicePixelRatio||1)); r.outputEncoding=renderer.outputEncoding; r.toneMapping=renderer.toneMapping;
+        const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,200); sc.add(new THREE.HemisphereLight(0xffffff,0x7a6fe0,1.05)); const d=new THREE.DirectionalLight(0xffe6c8,.9); d.position.set(4,9,8); sc.add(d);
+        const copy=o=>{ let n; if(o.isMesh) n=new THREE.Mesh(o.geometry,o.material); else if(o.isLight||o.isSprite||o.isPoints||o.isLine) return null; else n=new THREE.Group(); n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale); n.visible=o.visible; for(const ch of o.children){ const c=copy(ch); if(c) n.add(c); } return n; };
+        const cars=[]; [[-11,.3,24],[-5.5,0,29],[0,.16,26],[5,.46,31],[9,.26,27]].forEach(([z,dl,sp])=>{ const c=new THREE.Group(); for(const ch of car.children){ const k=copy(ch); if(k) c.add(k); } c.scale.copy(car.scale); c.rotation.y=Math.PI/2; c.position.z=z; sc.add(c); cars.push({c,z,dl,sp}); });
+        AMB3={r,sc,cam,cars,t:-1,w:0,h:0}; }
+      AMB3.t=0; cv.style.display="block"; return; }catch(e){ amb3Off=true; console.warn(e); } } ambRun2D(); }
+function ambStep(dt){ if(!AMB3||AMB3.t<0||amb3Off) return; const A=AMB3, cv=$("#ambCv");
+  try{ A.t+=dt; const w=innerWidth, h=innerHeight; if(w!==A.w||h!==A.h){ A.w=w; A.h=h; A.r.setSize(w,h,false); A.cam.aspect=w/h; A.cam.updateProjectionMatrix(); } A.cam.position.set(0,8,32); A.cam.lookAt(0,1.4,0);
+    let live=false; A.cars.forEach((q,i)=>{ const half=Math.tan(Math.PI/12)*(32-q.z)*A.cam.aspect+5, x=-half+Math.max(0,A.t-q.dl)*q.sp; q.c.position.x=x; q.c.position.y=Math.abs(Math.sin(A.t*17+i*2))*.07; q.c.visible=A.t>=q.dl&&x<half; if(x<half) live=true; });
+    const R=revU.uRevR.value; revU.uRevR.value=1e6; A.r.render(A.sc,A.cam); revU.uRevR.value=R; if(!live){ A.t=-1; cv.style.display="none"; }
+  }catch(e){ amb3Off=true; cv.style.display="none"; console.warn(e); } }
+function ambRun2D(){ const lay=$("#ambRun"); if(!lay) return; const rows=[[16,1.0,0],[34,.78,.22],[52,1.15,.1],[68,.9,.38],[84,1.05,.5]];
   rows.forEach(([top,sc,dl])=>{ const d=document.createElement("div"); d.className="amb"; d.innerHTML=AMB_SVG; d.style.top=top+"%"; d.style.setProperty("--s",sc); d.style.animationDuration=(1.5+Math.random()*.5)/Math.sqrt(sc)+"s"; d.style.animationDelay=dl+"s"; d.addEventListener("animationend",()=>d.remove()); lay.append(d); }); }
 function jScrub(){ const j=$("#journal"); if(j.hidden) return; const vh=j.clientHeight||innerHeight, cl=(v)=>Math.max(0,Math.min(1,v)), ez=v=>v*v*(3-2*v);
   // the 8월 journal ends by scrolling out of it: the sheet thins away over its last screen and you are back at the station
@@ -1250,7 +1264,7 @@ function tick(){
   waterU.uTime.value=t;
   // camera: quarter view, looking a little ahead along the route
   const off=31*camZoom, lead=phase>=1?5:0, ax=D.x*lead, az=D.z*lead; tmp.set(me.x+ax+off*.75,off*1.05,me.z+az+off*.75); camera.position.lerp(tmp,Math.min(1,dt*3)); camera.lookAt(me.x+ax,0,me.z+az);
-  figStep(t); dioStep(t);
+  figStep(t); dioStep(t); ambStep(dt);
   if(dioK>.002&&DIO&&!dioOff){ camera.position.copy(DIO.cam); camera.lookAt(DIO.at); sun.position.set(DIOC[0]+SUN_OFF.x,SUN_OFF.y,DIOC[1]+SUN_OFF.z); sun.target.position.set(DIOC[0],0,DIOC[1]); }
   renderer.render(scene,camera); requestAnimationFrame(tick);
 }
