@@ -74,6 +74,8 @@ body.mobile .dof.t1,body.mobile .dof.b1{display:none}
 #lede p b{color:#f2c14e;font-weight:700}
 #lede .lsrc{font-size:12px;color:#a7a3e6;font-weight:500}
 #lede .lout{height:90dvh}
+/* the overview is centred: kicker, title and line share one axis, and the title may use the full width */
+#lede .lp{width:calc(100vw - 32px);align-items:center;text-align:center} #lede .lp p{margin-left:auto;margin-right:auto} #lede h1{font-size:clamp(26px,8.4vw,128px)}
 #ledeCue{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10;border:0;cursor:pointer;font-family:var(--body);font-weight:600;font-size:15px;color:#fff;background:#06051cb0;border-radius:999px;padding:9px 18px;text-align:center;opacity:var(--o,1)}
 #ledeCue i{display:block;font-style:normal;animation:ledeBob 1.4s ease-in-out infinite} @keyframes ledeBob{50%{transform:translateY(4px)}}
 #lede .lp>*{animation:ledeIn .8s both} #lede .lp>*:nth-child(2){animation-delay:.08s} #lede .lp>*:nth-child(3){animation-delay:.16s} #lede .lp>*:nth-child(4){animation-delay:.26s} #lede .lp>*:nth-child(5){animation-delay:.34s} #lede .lp>*:nth-child(6){animation-delay:.42s}
@@ -1065,7 +1067,7 @@ let ledeOpen=true, ledeDraw=null, ledeReopen=null;
       for(let k=0;k<2;k++){ const A=flip?(k?b:a):(k?a:a), B=flip?(k?c:b):(k?c:b), D=flip?(k?d:d):(k?d:c);
         const sl=(B[2]-A[2])*.9-(D[2]-A[2])*.6, v=Math.max(0,Math.min(.999,.48+sl*.42+(A[2]+B[2]+D[2])*.11)), col=BAND[Math.floor(v*5)];
         x.fillStyle="rgb("+col+")"; x.beginPath(); x.moveTo(A[0],A[1]); x.lineTo(B[0],B[1]); x.lineTo(D[0],D[1]); x.closePath(); x.fill(); x.strokeStyle=x.fillStyle; x.lineWidth=.8; x.stroke(); } }
-    const sh=x.createLinearGradient(0,0,W*.8,0); sh.addColorStop(0,"rgba(13,11,58,.5)"); sh.addColorStop(1,"rgba(13,11,58,0)"); x.fillStyle=sh; x.fillRect(0,0,W,H);
+    x.fillStyle="rgba(13,11,58,.22)"; x.fillRect(0,0,W,H);
     const vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75); vg.addColorStop(0,"rgba(8,6,40,0)"); vg.addColorStop(1,"rgba(8,6,40,.55)"); x.fillStyle=vg; x.fillRect(0,0,W,H);
     requestAnimationFrame(draw); }
   size(); requestAnimationFrame(draw); ledeDraw=draw; }
