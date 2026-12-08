@@ -25,7 +25,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#journal,#lede{overflow-x:hidden;overscroll-behavior:none}      /* no sideways rubber-banding: it drags the fixed titles off-centre */
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;overflow:hidden}
 #stage{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -1092,7 +1093,7 @@ let ledeOpen=true, ledeDraw=null, ledeReopen=null;
   C.addEventListener("click",()=>{ const t0=performance.now(), a=L.scrollTop, b=L.scrollHeight-L.clientHeight, go=n=>{ if(!ledeOpen) return; const u=Math.min(1,(n-t0)/1100), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; L.scrollTop=a+(b-a)*e; scrub(); if(u<1) requestAnimationFrame(go); else close(); }; requestAnimationFrame(go); });
   addEventListener("keydown",e=>{ if(ledeOpen&&(e.code==="Enter"||e.code==="NumpadEnter"||e.code==="Space"||e.code==="ArrowDown"||e.code==="PageDown")) C.click(); }); }
 // Pinch-zooming the page (trackpad or two fingers) slides the fixed layers out from over the 3D view, so it is switched off.
-addEventListener("wheel",e=>{ if(e.ctrlKey) e.preventDefault(); },{passive:false});
+addEventListener("wheel",e=>{ if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)) e.preventDefault(); },{passive:false});      // no pinch zoom, and no sideways swipe (it rubber-bands the page and can trigger back/forward)
 for(const ev of ["gesturestart","gesturechange","gestureend"]) addEventListener(ev,e=>e.preventDefault(),{passive:false});
 addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
 function begin(){ if(running||!ready||phase!==0) return; running=true; $("#howto").hidden=true; }
