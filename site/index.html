@@ -30,6 +30,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;overflow:hidden}
 #stage{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%;touch-action:none}
+body.jopen .hud{opacity:0!important;visibility:hidden}
 .hud{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:3}
 .hud .box{background:#0e2233cc;border:1px solid var(--line);border-radius:10px;padding:8px 12px;backdrop-filter:blur(4px)}
 .hud .m{font-family:var(--display);font-size:22px;line-height:1}
@@ -1265,6 +1266,7 @@ function tick(){
   waterU.uTime.value=t;
   // camera: quarter view, looking a little ahead along the route
   const off=31*camZoom, lead=phase>=1?5:0, ax=D.x*lead, az=D.z*lead; tmp.set(me.x+ax+off*.75,off*1.05,me.z+az+off*.75); camera.position.lerp(tmp,Math.min(1,dt*3)); camera.lookAt(me.x+ax,0,me.z+az);
+  { const jo=!$("#journal").hidden; if(tick.jo!==jo){ tick.jo=jo; document.body.classList.toggle("jopen",jo); } }      // the month and hour readouts belong to the drive, not to the journal
   figStep(t); dioStep(t); ambStep(dt);
   if(dioK>.002&&DIO&&!dioOff){ camera.position.copy(DIO.cam); camera.lookAt(DIO.at); sun.position.set(DIOC[0]+SUN_OFF.x,SUN_OFF.y,DIOC[1]+SUN_OFF.z); sun.target.position.set(DIOC[0],0,DIOC[1]); }
   renderer.render(scene,camera); requestAnimationFrame(tick);
